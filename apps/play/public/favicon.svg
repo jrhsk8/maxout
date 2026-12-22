@@ -1,0 +1,13 @@
+<!-- The tab icon (owner-asked 2026-07-17): the Maxout skyline mark, the same
+     four ascending NES level-19 bars the top-bar logo draws in CSS (white 9,
+     orange 14, orange 19, red 26), so the tab and the bar carry one identity.
+     Bare bars on a transparent ground (owner-asked 2026-07-17), no backing
+     square, so the mark sits on whatever the browser tab is colored.
+     An SVG file because a favicon cannot be CSS; the in-UI no-SVG-icons rule
+     governs interface icons, not browser chrome. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
+  <rect x="2"  y="22" width="6" height="9"  fill="#fcfcfc" />
+  <rect x="11" y="17" width="6" height="14" fill="#fca044" />
+  <rect x="20" y="12" width="6" height="19" fill="#fca044" />
+  <rect x="29" y="5"  width="6" height="26" fill="#d82800" />
+</svg>

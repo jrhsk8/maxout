@@ -1,0 +1,17 @@
+node_modules
+dist
+dist-types
+engines
+.claude
+package-lock.json
+
+# Reformatting docs only makes noise.
+*.md
+
+# Built files.
+apps/play/public
+
+# One long line on purpose. It would turn into thousands.
+apps/play/src/game/sample-ghosts.json
+
+supabase/.temp

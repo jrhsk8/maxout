@@ -1,0 +1,350 @@
+/* A match while it plays, and the extra displays next to a board. */
+
+.duel-statusline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--ink-dim);
+}
+
+.duel-statusline b {
+  color: var(--ink);
+}
+
+.duel-boards {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+  /* Keeps the two boards in the middle of the page. */
+  justify-content: center;
+  position: relative;
+}
+
+.duel-input-note {
+  margin-top: 10px;
+}
+
+/* The big YOU WIN or YOU LOSE. Only shows once the other board has finished. */
+
+.duel-reveal-word {
+  font-family: var(--font-pixel);
+  font-size: clamp(26px, 6.5vw, 60px);
+  letter-spacing: 4px;
+  line-height: 1.2;
+  color: var(--ink);
+  text-shadow: 5px 5px 0 #000;
+  animation:
+    reveal-slam 0.45s steps(5, jump-none) both,
+    reveal-flash 0.4s steps(2, jump-none) 0.45s 2;
+}
+
+.duel-reveal.is-win .duel-reveal-word {
+  color: var(--good);
+}
+
+.duel-reveal.is-loss .duel-reveal-word {
+  color: var(--bad);
+}
+
+.duel-reveal-scores {
+  font-family: var(--font-pixel);
+  font-size: clamp(10px, 1.8vw, 15px);
+  letter-spacing: 2px;
+  color: var(--nes-white);
+  text-shadow: 2px 2px 0 #000;
+  animation: reveal-fade 0.3s 0.65s both;
+}
+
+@keyframes reveal-slam {
+  from {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes reveal-flash {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes reveal-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duel-reveal-word,
+  .duel-reveal-scores {
+    animation: none;
+  }
+}
+
+.duel-countdown {
+  font-family: var(--font-pixel);
+  font-size: 40px;
+  color: var(--accent);
+  margin: 18px 0;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.duel-countdown-hint {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink-dim);
+}
+
+.seed-chip {
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  letter-spacing: 3px;
+  color: var(--ink);
+  background: var(--nes-field);
+  border: 1px solid var(--panel-edge);
+  padding: 8px 12px;
+  display: inline-block;
+}
+
+.verdict-banner {
+  border: 1px solid var(--panel-edge);
+  background: var(--panel);
+  box-shadow: var(--shadow-hard);
+  padding: 14px 18px;
+  margin: 12px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.verdict-word {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.verdict-word.is-win {
+  color: var(--good);
+}
+
+.verdict-word.is-loss {
+  color: var(--bad);
+}
+
+.verdict-word.is-neutral {
+  color: var(--ink-dim);
+}
+
+.placement-pill {
+  border: 1px solid var(--panel-edge);
+  padding: 1px 8px;
+  margin-left: 8px;
+  color: var(--ink-dim);
+  font-size: 12px;
+  cursor: help;
+  white-space: nowrap;
+}
+
+.game-sidenotes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--ink-dim);
+}
+
+.game-sidenotes b {
+  color: var(--ink);
+}
+
+.game-aside-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* These modes never end, so this is the way out. */
+.game-exit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.game-exit-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-dim);
+}
+
+.game-exit button.cta-primary {
+  width: 100%;
+}
+
+@media (min-width: 901px) {
+  .bcast-screen-shell.hz-flank .bcast-aside {
+    justify-self: stretch;
+    align-self: stretch;
+  }
+  .hz-flank .game-aside-stack {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    height: 100%;
+  }
+  .hz-flank .game-aside-stack .hz-display {
+    grid-column: 2;
+    align-self: center;
+  }
+  .hz-flank .game-aside-stack .game-sidenotes {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+
+/* Gym's hz display, worked out from your own inputs */
+.hz-display {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: fit-content;
+  padding: 14px 18px;
+  border: 1px solid var(--panel-edge);
+  border-radius: 8px;
+  background: var(--raised);
+}
+.hz-display-row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.hz-display-label {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+}
+.hz-display-main .hz-display-value {
+  font-family: var(--font-pixel);
+  font-size: 24px;
+  color: var(--ink);
+}
+.hz-display-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.hz-display-nibble {
+  font-family: var(--font-pixel);
+  font-size: 18px;
+  min-width: 1em;
+  text-align: center;
+  color: var(--ink);
+}
+.hz-display-held {
+  display: flex;
+  gap: 9px;
+}
+.hz-display-btn {
+  font-size: 19px;
+  line-height: 1;
+  color: var(--ink-faint);
+  opacity: 0.45;
+}
+.hz-display-btn.is-lit {
+  color: var(--accent);
+  opacity: 1;
+}
+.hz-display-pill {
+  font-size: 13px;
+}
+
+/* Green when you're ahead and red when you're behind */
+.pace-display {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: fit-content;
+  padding: 14px 18px;
+  border: 1px solid var(--panel-edge);
+  border-radius: 8px;
+  background: var(--raised);
+}
+.pace-display-main {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.pace-display-label {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+}
+.pace-display-value {
+  font-family: var(--font-pixel);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.pace-display-value.is-ahead {
+  color: var(--good);
+}
+.pace-display-value.is-behind {
+  color: var(--bad);
+}
+.pace-display-target {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--ink-dim);
+}
+
+.nes-board-overlay {
+  position: absolute;
+  inset: 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.82);
+  gap: 10px;
+  text-align: center;
+  line-height: 1.7;
+}
+.bcast-board-well .nes-board-overlay {
+  inset: 0;
+}
+
+/*
+ * You can see the board through it, and it doesn't block clicks, because GO! stays up for a
+ * moment after the game starts.
+ */
+.nes-board-overlay.nes-board-countdown {
+  background: transparent;
+  pointer-events: none;
+  font-family: var(--font-pixel);
+  font-size: 56px;
+  color: var(--accent);
+  text-shadow:
+    0 0 8px #000,
+    0 0 16px #000;
+}

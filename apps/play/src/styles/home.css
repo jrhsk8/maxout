@@ -1,0 +1,295 @@
+/* Home. */
+
+/* The visitor's page and the player's page */
+
+.home {
+  max-width: 1040px;
+  margin: 24px auto 0;
+  padding: 0 16px;
+}
+
+/* The board without its side boxes, because the top already has the score, lines and next piece. */
+.home-board .bcast-main {
+  width: min(262px, calc((100vh - 474px) / 2 + 18px));
+  min-width: 206px;
+}
+.home-board .bcast-rail {
+  display: none;
+}
+.home-board .bcast-header {
+  padding-top: 11px;
+}
+.home-board .bcast-score-value {
+  font-size: 18px;
+}
+.home-board .bcast-lines {
+  font-size: 11px;
+}
+
+.home-pitch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 64px;
+  align-items: center;
+  margin-bottom: 26px;
+}
+
+.home-hero h1 {
+  margin: 0;
+  font-size: clamp(36px, 5vw, 54px);
+  font-weight: 800;
+  letter-spacing: -1.6px;
+  line-height: 1.02;
+  color: var(--ink);
+}
+
+.home-hero p {
+  margin: 14px 0 24px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink-dim);
+  max-width: 44ch;
+  text-wrap: pretty;
+}
+
+.home p.home-live {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 18px 0 0;
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+
+.home-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+}
+
+.home-own {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 34px;
+  align-items: start;
+  margin-bottom: 26px;
+}
+.home-own-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.home-own p.home-live {
+  margin: 6px 0 0;
+}
+.home-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 38px;
+  margin: 18px 0 22px;
+}
+.home-stats dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--ink-dim);
+}
+.home-stats dt::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--mode);
+}
+.home-stats .mode-solo {
+  --mode: var(--mode-solo);
+}
+.home-stats .mode-ranked {
+  --mode: var(--mode-ranked);
+}
+.home-stats .mode-puzzle {
+  --mode: var(--mode-puzzle);
+}
+.home-stats dd {
+  margin: 2px 0 0;
+  font-size: 25px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Keeps its height while it loads, so nothing under it moves. */
+.home-coach {
+  min-height: 122px;
+  margin: 0 0 16px;
+}
+.home-coach .row {
+  margin-top: 12px;
+}
+
+.home-games {
+  list-style: none;
+  margin: 0;
+  padding: 4px 18px;
+  border: 1px solid var(--panel-edge);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.home-games li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  font-size: 14px;
+  color: var(--ink-dim);
+}
+.home-games li + li {
+  border-top: 1px solid var(--panel-edge);
+}
+.home-games b {
+  min-width: 78px;
+  font-size: 15px;
+  color: var(--ink);
+}
+.home-games button {
+  margin-left: auto;
+}
+
+.home-own-play {
+  display: grid;
+  gap: 14px;
+}
+
+.home-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.home-card {
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-top: 3px solid var(--mode);
+  border-radius: 10px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+  box-shadow: none;
+  /* The component moves the card, so only change the colors here or the two fight. */
+  transition:
+    border-color 0.16s,
+    box-shadow 0.16s;
+}
+
+.home-card:hover {
+  background: var(--raised);
+  border-color: var(--mode);
+  box-shadow: 0 20px 34px rgba(0, 0, 0, 0.45);
+}
+
+/* An h2 because it's right under the page's h1. Screen readers go by these. */
+.home-card h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.home-card p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--ink-dim);
+}
+
+.home-card-cta {
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mode);
+}
+.home-card.mode-solo {
+  --mode: var(--mode-solo);
+}
+.home-card.mode-ranked {
+  --mode: var(--mode-ranked);
+}
+.home-card.mode-puzzle {
+  --mode: var(--mode-puzzle);
+}
+
+/* One column on a tablet too, or the third card sits by itself. */
+@media (max-width: 900px) {
+  .home-cards {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .home-pitch {
+    gap: 34px;
+  }
+}
+
+@media (max-width: 720px) {
+  .home {
+    margin-top: 18px;
+    padding: 0 4px;
+  }
+  .home-pitch {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    justify-items: center;
+  }
+  .home-hero {
+    width: 100%;
+  }
+  .home-hero p {
+    margin: 10px 0 16px;
+    font-size: 16px;
+  }
+  .home-board .bcast-main {
+    width: 230px;
+  }
+  .home-own {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .home-own-main {
+    display: contents;
+  }
+  .home-own-title,
+  .home-own p.home-live {
+    order: -2;
+    margin: 0;
+  }
+  .home-own-play {
+    order: -1;
+  }
+  .home-stats {
+    gap: 12px 26px;
+    margin: 2px 0;
+  }
+  .home-coach {
+    margin: 0;
+  }
+  .home-games li:nth-child(n + 4) {
+    display: none;
+  }
+  .home-stats dd {
+    font-size: 21px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-card,
+  .home-card:hover {
+    transition: none;
+    transform: none;
+  }
+}

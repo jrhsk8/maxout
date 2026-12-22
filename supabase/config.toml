@@ -1,0 +1,22 @@
+# Settings for the payment functions, and for a database on your own computer (docs/self-hosting.md).
+# The live database and logins are set up in the Supabase dashboard, not here.
+
+project_id = "maxout"
+
+# Stripe can't sign in. The function checks Stripe's signature instead.
+[functions.billing-webhook]
+verify_jwt = false
+
+[functions.billing-session]
+verify_jwt = true
+
+[db.seed]
+enabled = true
+sql_paths = ["../packages/data/schema.sql", "./seed.sql"]
+
+# Every visitor starts as a guest and can sign up later without losing their games.
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/**", "http://127.0.0.1:5173/**"]
+enable_anonymous_sign_ins = true
+enable_manual_linking = true

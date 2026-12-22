@@ -1,0 +1,54 @@
+{
+  "name": "maxout",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A training site for NES Tetris, live at maxout.art.",
+  "directories": {
+    "doc": "docs"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "generator"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "tsc --build && tsc -p scripts",
+    "test": "node scripts/run-tests.mjs",
+    "db:backup": "node scripts/db-backup.mjs",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "dev": "npm run dev --workspace @trainer/play --",
+    "dev:local": "node scripts/dev-local.mjs",
+    "generate:puzzles": "tsx generator/src/generate-puzzles.ts",
+    "sample-bank:build": "tsx generator/src/sample-bank/build.ts"
+  },
+  "author": "Jack Harris",
+  "license": "MIT",
+  "prettier": {
+    "semi": true,
+    "singleQuote": true,
+    "trailingComma": "all",
+    "printWidth": 100
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@types/node": "^22.10.0",
+    "@types/ws": "^8.18.1",
+    "eslint": "^9.17.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-simple-import-sort": "^13.0.0",
+    "globals": "^17.7.0",
+    "jsdom": "^25.0.0",
+    "pg": "^8.23.1",
+    "prettier": "^3.4.2",
+    "tsx": "^4.22.4",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.0",
+    "vitest": "^3.0.0"
+  }
+}

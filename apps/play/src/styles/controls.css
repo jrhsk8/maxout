@@ -1,0 +1,678 @@
+/* The replay animation, buttons, chips, badges and panels. */
+
+/* The falling piece. The component moves it. */
+.falling-piece {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  grid-template-rows: repeat(20, 1fr);
+  pointer-events: none;
+  will-change: transform;
+}
+.falling-piece .falling-cell {
+  background-size: 100% 100%;
+}
+
+.line-flash {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  grid-template-rows: repeat(20, 1fr);
+  pointer-events: none;
+}
+
+/* Cleared rows blink white before they go. */
+.line-flash-cell {
+  background: var(--nes-white, #fcfcfc);
+  animation: line-flash 0.26s steps(2, jump-none) 2;
+}
+
+@keyframes line-flash {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+
+  /* The code already skips this for people who've turned motion off. This is in case it doesn't. */
+  .falling-piece {
+    transition: none !important;
+  }
+
+  .line-flash-cell {
+    animation: none;
+  }
+}
+
+#root {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: clamp(16px, 4vw, 40px);
+}
+
+/* The pixel font is only for the game. */
+.next-box-label {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--nes-gold);
+  margin: 0 0 10px;
+}
+
+.top-bar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--nes-red) 0,
+    var(--nes-red) 16px,
+    var(--nes-white) 16px,
+    var(--nes-white) 32px,
+    var(--nes-blue) 32px,
+    var(--nes-blue) 48px
+  );
+  display: none;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space);
+  flex-wrap: wrap;
+  border: 1px solid var(--panel-edge);
+  background: var(--topbar);
+  padding: 10px 16px;
+  margin-bottom: var(--space);
+  position: relative;
+  border-radius: 10px;
+}
+
+.logo-home:hover {
+  background: none;
+}
+
+.wordmark {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.2px;
+  color: var(--ink);
+  text-shadow: none;
+  white-space: nowrap;
+}
+
+.profile-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  background: var(--raised);
+  border: 1px solid var(--panel-edge);
+  box-shadow: none;
+  padding: 6px 10px;
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.profile-chip:hover {
+  border-color: var(--ink-faint);
+}
+/* It opens a menu, so it shouldn't sink like a button. */
+.profile-chip:active {
+  transform: none;
+}
+
+.chip-avatar {
+  display: inline-flex;
+  flex: none;
+}
+
+.chip-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+.chip-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.chip-stats {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.chip-username {
+  font-weight: 700;
+  color: var(--ink);
+}
+.chip-stat {
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.chip-stat b,
+.chip-stat strong {
+  margin-left: 3px;
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.app-nav button:hover {
+  background: none;
+  color: var(--ink);
+}
+.app-nav button.nav-active {
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--mode);
+}
+
+/* Always the same size, whatever the next piece is. */
+.next-box {
+  border: 1px solid var(--panel-edge);
+  background: var(--panel);
+  padding: var(--space);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  text-align: center;
+  border-radius: 10px;
+}
+.result-panel {
+  border: 1px solid var(--panel-edge);
+  background: var(--panel);
+  padding: var(--space);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  border-radius: 10px;
+}
+section[aria-label='sign in'] {
+  border: 1px solid var(--panel-edge);
+  background: var(--panel);
+  padding: var(--space);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+  border-radius: 10px;
+}
+section[aria-label='rating'] {
+  border: 1px solid var(--panel-edge);
+  background: var(--panel);
+  padding: var(--space);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+  border-radius: 10px;
+}
+
+/* Buttons */
+button {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+  background: var(--raised);
+  border: 1px solid var(--panel-edge);
+  border-radius: 8px;
+  box-shadow: none;
+  padding: 11px 18px;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.05s;
+}
+button:hover {
+  background: var(--raised-hover);
+  border-color: var(--edge-hover);
+}
+button:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+button:disabled {
+  background: var(--panel);
+  border-color: var(--panel-edge);
+  color: var(--ink-faint);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.placement-controls button:last-child,
+form button[type='submit'] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: none;
+  border-radius: 8px;
+  box-shadow: none;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+
+.next-puzzle-btn {
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: 10px 20px;
+  color: var(--on-accent);
+  background: var(--accent);
+  border: none;
+  box-shadow: none;
+  cursor: pointer;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.next-puzzle-btn:hover,
+.placement-controls button:last-child:hover,
+form button[type='submit']:hover {
+  background: var(--accent-hover);
+}
+
+h2 {
+  font-family: var(--font-body);
+  font-size: clamp(11px, 2vw, 15px);
+  line-height: 1.6;
+  letter-spacing: -0.3px;
+  color: var(--ink);
+  margin: 0 0 var(--space);
+  font-weight: 700;
+}
+
+.next-well {
+  display: inline-block;
+  margin: 0 auto;
+  padding: 5px;
+  background: #000;
+  border: 2px solid var(--nes-grey);
+  box-shadow:
+    0 0 0 1px var(--nes-field),
+    0 0 0 3px var(--nes-grey-dark);
+  line-height: 0;
+}
+
+/* Labels */
+.category-chip::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: currentColor;
+  flex: 0 0 auto;
+}
+/* Puzzle types */
+.category-chip.tag-clear {
+  color: var(--good);
+}
+.category-chip.tag-maneuver {
+  color: var(--tag-maneuver);
+}
+.category-chip.tag-stack {
+  color: var(--tag-stack);
+}
+.category-chip.tag-avoid {
+  color: var(--bad);
+}
+.category-chip.tag-waste {
+  color: var(--tag-waste);
+}
+/* Where a solo game was played */
+.category-chip.chip-source-console {
+  color: var(--tag-maneuver);
+}
+.category-chip.chip-source-video {
+  color: var(--warn);
+}
+/* What kind of solo game it was */
+.category-chip.chip-type {
+  color: var(--tag-waste);
+}
+.category-chip.chip-pal {
+  color: var(--good);
+}
+.pal-tag {
+  align-self: flex-start;
+}
+/* PAL bests on a profile */
+.profile-pal {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.profile-pal-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.profile-pal-value {
+  font-weight: 600;
+  color: var(--ink);
+}
+.category-chip.chip-test {
+  color: var(--nes-gold);
+}
+/* Amber means there's only a score. Faint means nothing was saved. */
+.category-chip.recording-stub {
+  color: var(--warn);
+}
+.category-chip.recording-none {
+  color: var(--ink-faint);
+}
+
+/* The same labels as buttons */
+.drill-chips .category-chip {
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  background: transparent;
+  opacity: 1;
+}
+.drill-chips .category-chip.is-selected {
+  opacity: 1;
+  background: currentColor;
+  color: var(--on-accent);
+}
+.drill-chips .category-chip.is-selected::before {
+  color: var(--on-accent);
+  background: rgba(15, 18, 24, 0.55);
+}
+
+/* Badges next to a name */
+.player-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.player-badge {
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+  border: 1px solid color-mix(in srgb, currentColor 34%, transparent);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  border-radius: 8px;
+  padding: 2px 8px 2px 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.player-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: currentColor;
+  flex: 0 0 auto;
+}
+.nes-nameplate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.nes-nameplate-text {
+  min-width: 0;
+}
+
+/* Only admins see this, and they have to turn it on. */
+/* Off to the side, so the page looks the same for everyone. */
+
+.profile-admin {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  margin-right: 18px;
+  width: 168px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  gap: 6px;
+}
+
+@media (max-width: 1240px) {
+  .profile-admin {
+    position: static;
+    width: auto;
+    align-items: flex-start;
+    text-align: left;
+    margin: 10px 0 0;
+  }
+}
+.profile-admin-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.admin-tag-controls {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.admin-tag-label {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.admin-tag-buttons {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.admin-tag-buttons .is-on {
+  border-color: var(--good);
+  color: var(--good);
+}
+
+.player-badge.player-badge-ctwc {
+  color: var(--warn);
+}
+.player-badge.player-badge-ctm {
+  color: var(--good);
+}
+.player-badge.player-badge-dev {
+  color: var(--badge-dev);
+}
+.player-badge.player-badge-pro {
+  color: var(--badge-pro);
+}
+/* The BOT badge. It's the only thing that marks a bot, so it has its own color. */
+.player-badge.player-badge-bot {
+  color: var(--nes-teal);
+}
+
+/* The list of answers */
+.combo-row.is-selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.combo-row.is-player {
+  border-left-width: 3px;
+  border-left-color: var(--accent);
+}
+.combo-you {
+  font-family: var(--font-body);
+  font-size: 8px;
+  color: var(--accent);
+}
+.combo-score {
+  font-family: var(--font-body);
+  font-size: 9px;
+  color: var(--nes-white);
+  margin-left: auto;
+}
+.combo-rank {
+  font-family: var(--font-body);
+  font-size: 9px;
+  color: var(--ink);
+  min-width: 4.5ch;
+}
+
+[data-testid='puzzle-stats'] {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--nes-white);
+}
+[data-testid='rating-change'] {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--nes-white);
+}
+[data-testid='attempt-count'] {
+  color: var(--ink-dim);
+  font-size: 0.85rem;
+  font-family: var(--font-body);
+}
+[data-testid='current-rating'] {
+  font-family: var(--font-body);
+  font-size: 22px;
+  color: var(--nes-white);
+}
+
+/* The grade over the board. Green passes and red doesn't. */
+.grade-banner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 6px;
+  font-family: var(--font-pixel);
+  font-size: clamp(14px, 4.2vmin, 30px);
+  letter-spacing: 0.5px;
+  line-height: 1;
+  text-align: center;
+  color: var(--nes-white);
+  text-shadow: 2px 2px 0 #000;
+  border-bottom: 3px solid #000;
+  pointer-events: none;
+}
+.grade-banner.is-win {
+  background: rgba(33, 130, 70, 0.92);
+}
+.grade-banner.is-below {
+  background: rgba(196, 60, 40, 0.92);
+}
+
+/* A plain card */
+.panel {
+  border: 1px solid var(--panel-edge);
+  border-radius: 10px;
+  background: var(--panel);
+  padding: var(--space);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+}
+
+.panel-title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin: 0 0 10px;
+}
+
+.muted {
+  color: var(--ink-dim);
+}
+.faint {
+  color: var(--ink-faint);
+}
+
+.note-warn {
+  color: var(--warn);
+}
+.note-good {
+  color: var(--good);
+}
+.note-bad {
+  color: var(--bad);
+}
+
+/* Side by side, and stacked */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Tables in the trends report */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.data-table td {
+  padding: 6px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--panel-edge);
+}
+.data-table th {
+  padding: 6px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--panel-edge);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+button.btn-primary,
+button.accent-button {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: none;
+  font-weight: 600;
+}
+button.btn-primary:hover,
+button.accent-button:hover {
+  background: var(--accent-hover);
+}
+button.btn-danger {
+  background: color-mix(in srgb, var(--bad) 14%, transparent);
+  border-color: color-mix(in srgb, var(--bad) 40%, transparent);
+  color: var(--bad);
+}
+button.btn-danger:hover {
+  background: color-mix(in srgb, var(--bad) 24%, transparent);
+  border-color: var(--bad);
+}

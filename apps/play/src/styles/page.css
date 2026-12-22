@@ -1,0 +1,139 @@
+/* The header, the footer, and how wide a page is. */
+
+/* The top bar */
+
+/* The page takes its mode's color. */
+.account[data-mode='solo'] {
+  --mode: var(--mode-solo);
+}
+.account[data-mode='duels'] {
+  --mode: var(--mode-ranked);
+}
+.account[data-mode='puzzles'] {
+  --mode: var(--mode-puzzle);
+}
+
+main {
+  display: block;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  margin-right: auto;
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 2px;
+  cursor: default;
+}
+.logo-home {
+  cursor: pointer;
+}
+
+/* The four bars in the logo, in the colors of level 19 */
+.skyline {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 26px;
+}
+.skyline i {
+  width: 6px;
+}
+.skyline i:nth-child(1) {
+  height: 9px;
+  background: var(--nes-white);
+}
+.skyline i:nth-child(2) {
+  height: 14px;
+  background: var(--nes-orange);
+}
+.skyline i:nth-child(3) {
+  height: 19px;
+  background: var(--nes-orange);
+}
+.skyline i:nth-child(4) {
+  height: 26px;
+  background: var(--nes-red);
+}
+
+.top-bar-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space);
+  flex-wrap: wrap;
+}
+
+.identity {
+  position: relative;
+}
+
+/* The gear. Everyone gets it, because guests don't have a menu to put it in. */
+.gear {
+  position: relative;
+}
+.gear-button {
+  font-size: 18px;
+  line-height: 1;
+  padding: 9px 12px;
+}
+
+.bar-guest-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.account-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 200px;
+  padding: 10px;
+  border: 1px solid var(--panel-edge);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: var(--shadow-hard);
+}
+
+.account-menu button {
+  text-align: left;
+  width: 100%;
+}
+
+.account {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Stays at the bottom when the page is short. */
+.app-footer {
+  margin-top: auto;
+  padding: 28px 0 10px;
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+
+.app-footer a {
+  font-size: 12px;
+  color: var(--ink-faint);
+  text-decoration: none;
+}
+
+.app-footer a:hover {
+  color: var(--ink-dim);
+  text-decoration: underline;
+}
+
+.app-nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}

@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-types/
+build/
+
+# TypeScript incremental build info
+*.tsbuildinfo
+
+# Env / secrets (Supabase keys, etc.)
+.env
+.env.*
+!.env.example
+!.env.local.example
+
+# Generated puzzle banks / local artifacts
+*.local.json
+
+# Working notes
+/HANDOFF-*.md
+/FINDINGS-*.md
+/verify-*.mjs
+
+# Only the shared agent files are in the repo.
+.claude/*
+!.claude/CLAUDE.md
+!.claude/skills/
+!.claude/hooks/
+
+# Local engine builds (large binaries, not deployable)
+engines/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+__pycache__/
+
+*storybook.log
+storybook-static/
+
+# Supabase command line leftovers
+supabase/.temp/

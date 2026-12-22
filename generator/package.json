@@ -1,0 +1,15 @@
+{
+  "name": "@trainer/generator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --build"
+  },
+  "dependencies": {
+    "@trainer/core": "*",
+    "@trainer/data": "*",
+    "@trainer/game": "*",
+    "@trainer/rating": "*"
+  }
+}

@@ -1,0 +1,22 @@
+/*
+ * Every style on the site. Colors and spacing are set in base.css. The order matters: when two rules
+ * fight, the later file wins.
+ */
+@import './styles/base.css';
+@import './styles/page.css';
+@import './styles/puzzle.css';
+@import './styles/settings.css';
+@import './styles/history.css';
+@import './styles/controls.css';
+@import './styles/console.css';
+@import './styles/boards.css';
+@import './styles/match-setup.css';
+@import './styles/tables.css';
+@import './styles/match.css';
+@import './styles/analysis.css';
+@import './styles/focus.css';
+@import './styles/records.css';
+@import './styles/home.css';
+@import './styles/profile.css';
+@import './styles/touch.css';
+@import './styles/pro.css';

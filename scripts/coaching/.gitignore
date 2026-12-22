@@ -1,0 +1,5 @@
+# Made on this computer by the scripts here.
+.extract-cache.json
+.grade-cache.json
+reports/
+wasm-parity.md

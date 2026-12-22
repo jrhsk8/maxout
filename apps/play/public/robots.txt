@@ -1,0 +1,7 @@
+# maxout.art: everything public is crawlable. Serving a real file here also
+# stops the SPA fallback from gluing the whole app shell onto the end of
+# Cloudflare's managed robots block (#611).
+User-agent: *
+Allow: /
+
+Sitemap: https://maxout.art/sitemap.xml

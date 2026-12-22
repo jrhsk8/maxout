@@ -1,0 +1,245 @@
+/* Analysis. */
+
+.analysis-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.analysis-seed {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink-dim);
+}
+
+.analysis-transport {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--ink-dim);
+}
+
+.analysis-transport button {
+  min-width: 42px;
+  padding: 8px 0;
+}
+
+.analysis-transport-under {
+  justify-content: center;
+  margin: 12px 0 0;
+}
+
+.analysis-range {
+  width: 240px;
+  max-width: 60vw;
+  accent-color: var(--accent);
+}
+
+/* Fixed widths, or the whole row shakes as the digits change during a replay. */
+.analysis-position {
+  white-space: nowrap;
+  width: 21em;
+  max-width: 100%;
+}
+
+.analysis-frame {
+  white-space: nowrap;
+  width: 10.5em;
+  max-width: 100%;
+}
+
+/* Its own box, so the text on either side doesn't move. */
+.analysis-frame-num {
+  display: inline-block;
+  min-width: 4em;
+  text-align: right;
+}
+
+/* A fixed width, so the panel stays the same size from piece to piece. */
+.analysis-verdict {
+  font-size: 14px;
+  width: 260px;
+}
+
+/* Always the same height, with empty rows while the engine works, so nothing moves. */
+.analysis-moves .combo-row {
+  height: 34px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.analysis-moves .combo-where {
+  font-family: var(--font-body);
+  font-size: 9px;
+  color: var(--ink-faint);
+}
+.analysis-moves .combo-slot {
+  visibility: hidden;
+}
+
+.analysis-verdict p {
+  margin: 0 0 10px;
+}
+
+/* The one thing to fix */
+.analysis-lead {
+  border: 1px solid var(--panel-edge);
+  border-left: 3px solid var(--accent);
+  background: var(--raised);
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin: 0 0 12px;
+}
+.analysis-lead-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 4px;
+}
+.analysis-lead-line {
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+  margin: 0;
+}
+.analysis-lead-line.muted {
+  color: var(--ink-dim);
+}
+.analysis-lead-train {
+  margin: 10px 0 0;
+}
+
+.analysis-seed-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 8px;
+}
+
+/* One mark for each piece */
+.loss-strip {
+  width: 100%;
+  height: 30px;
+  display: block;
+  margin: 2px 0 8px;
+  cursor: pointer;
+  background: var(--raised);
+  border: 1px solid var(--panel-edge);
+}
+
+/* The marker for where you are is white, so it doesn't look like a mistake. */
+.loss-tick-good {
+  fill: var(--good);
+  opacity: 0.5;
+}
+
+.loss-strip-cursor {
+  fill: #fcfcfc;
+  opacity: 0.45;
+}
+
+.verdict-headline {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 8px;
+}
+
+/* The color comes from the component. */
+.severity-chip {
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+}
+
+.verdict-loss {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.verdict-meter {
+  margin: 0 0 10px;
+}
+
+/* Tall enough for the longest one, so the page doesn't jump. */
+.verdict-headline-slot {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 140px;
+}
+
+/* Space for the note about missing pieces */
+.verdict-gap-slot {
+  min-height: 58px;
+}
+
+.verdict-gap-note {
+  font-size: 12px;
+  margin: 0;
+}
+
+/* Don't line up digits here. This font makes periods as wide as a digit when it does. */
+.verdict-raw {
+  color: var(--ink-dim);
+}
+
+/* Where the points went. Four lines fit, so the list below doesn't move. */
+.loss-reasons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.loss-reasons li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.loss-reasons li:first-child {
+  color: var(--ink);
+}
+
+.loss-reason-pts {
+  font-variant-numeric: tabular-nums;
+}
+
+.verdict-raw-capture {
+  margin: 4px 0 0;
+}
+
+.verdict-raw-capture[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.verdict-grading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--panel-edge);
+  font-size: 13px;
+}
+
+.app-alert {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 var(--space);
+}

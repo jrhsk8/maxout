@@ -1,0 +1,295 @@
+/* Solo history filters, deleting games, and leaderboards. */
+
+/* Filters on the left, everything else on the right */
+.solo-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+  min-height: 40px;
+}
+
+.solo-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.solo-filters {
+  position: relative;
+}
+
+/* Always the same width, so the button doesn't change size. */
+.solo-filters .filters-count {
+  display: inline-block;
+  min-width: 12px;
+  margin-left: 6px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.solo-filters .is-filtered {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.solo-filters-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  padding: 14px 16px 10px;
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  box-shadow: var(--shadow-hard);
+}
+
+.solo-filters-cols {
+  display: flex;
+  gap: 26px;
+  align-items: flex-start;
+}
+
+.solo-filters-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 140px;
+}
+
+.solo-filters-col h4 {
+  margin: 10px 0 4px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.solo-filters-col h4:first-child {
+  margin-top: 0;
+}
+
+/* This list can get long, so it scrolls by itself. */
+.solo-filters-scroll {
+  max-height: 168px;
+  overflow-y: auto;
+}
+
+.solo-filters-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--panel-edge);
+}
+
+/* The box has a fixed size, or the label ends up under it. */
+.filter-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  width: 100%;
+  padding: 5px 7px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.filter-check input[type='checkbox'] {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.filter-check span {
+  flex: 1 1 auto;
+  text-align: left;
+}
+
+.filter-check:hover {
+  background: var(--raised);
+}
+
+@media (max-width: 720px) {
+  /* On a phone, Filters goes across the top and the rest go under it. */
+  .record-table-bar:has(> .solo-bar) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .solo-bar,
+  .solo-bar-actions {
+    display: contents;
+  }
+  .solo-filters {
+    grid-column: 1 / -1;
+  }
+  .solo-filters > button {
+    width: 100%;
+  }
+  .solo-filters-cols {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+/* Deleting games */
+.danger-button {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--bad) 62%, black);
+  cursor: pointer;
+}
+
+.danger-button:not(:disabled):hover {
+  background: color-mix(in srgb, var(--bad) 74%, black);
+}
+
+.danger-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.delete-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: color-mix(in srgb, black 55%, transparent);
+}
+
+.delete-dialog {
+  width: 100%;
+  max-width: 420px;
+  padding: 20px 22px;
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  box-shadow: var(--shadow-hard);
+}
+
+.delete-dialog h3 {
+  margin: 0 0 10px;
+  font-size: 17px;
+  color: var(--ink);
+}
+
+/* The list scrolls if it's long. */
+.delete-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 180px;
+  margin: 0;
+  padding: 8px 10px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--panel-edge);
+  border-radius: 8px;
+  background: var(--field);
+}
+
+.delete-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.delete-score {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.delete-meta,
+.delete-more {
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+.delete-warning {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--ink-dim);
+}
+
+.delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.cell-strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.page-card {
+  padding: 22px 24px;
+}
+
+/* Moves up closer to the tabs it belongs to. */
+.leaderboard-facets {
+  margin: -6px 0 14px;
+}
+
+.row-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notice p {
+  margin: 0 0 10px;
+}
+
+.notice p:last-child {
+  margin-bottom: 0;
+}
+
+.notice code {
+  word-break: break-all;
+}
+
+form.form-row {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.option-connected .status-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--good);
+}
+
+.feed-note {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.duel-feed-slot {
+  max-width: 320px;
+  flex: 1 1 240px;
+}

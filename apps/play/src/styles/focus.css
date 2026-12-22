@@ -1,0 +1,262 @@
+/* Focus rings, hover and press. */
+
+/* The same blue ring everywhere */
+
+/* For a controller. The browser doesn't always show its own ring for that. */
+.pad-focus {
+  outline: 3px solid var(--nes-teal) !important;
+  outline-offset: 2px;
+}
+
+.puzzle-share:focus-visible {
+  outline: 2px solid var(--nes-teal);
+  outline-offset: 2px;
+  border-color: var(--panel-edge);
+}
+select:focus-visible {
+  border-color: var(--panel-edge);
+  outline: 2px solid var(--nes-teal);
+  outline-offset: 2px;
+}
+button:focus-visible {
+  outline: 2px solid var(--nes-teal);
+  outline-offset: 2px;
+  border-color: var(--panel-edge);
+}
+input:focus-visible {
+  outline: 2px solid var(--nes-teal);
+  border-color: var(--panel-edge);
+  outline-offset: 2px;
+}
+.toggle-input:focus-visible + .toggle {
+  outline: 2px solid var(--nes-teal);
+}
+
+select {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--field);
+  border: 1px solid var(--panel-edge);
+  border-radius: 8px;
+  padding: 10px;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.12s,
+    transform 0.08s;
+}
+/* Every label is this size. */
+.category-chip {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-dim);
+  border: 1px solid color-mix(in srgb, currentColor 34%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  padding: 3px 9px 3px 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.12s,
+    transform 0.08s;
+}
+.star-rating .star {
+  background: none;
+  border: none;
+  padding: 0 2px;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--nes-gold);
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.12s,
+    transform 0.08s;
+}
+.padcap {
+  min-width: 72px;
+  height: 38px;
+  padding: 0 14px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--ink-dim);
+  background: var(--raised);
+  border: 1px solid var(--panel-edge);
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.12s,
+    transform 0.08s;
+}
+.keycap {
+  min-width: 52px;
+  height: 38px;
+  padding: 0 14px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--nes-field);
+  border: 1px solid var(--panel-edge);
+  border-radius: 0;
+  box-shadow: var(--shadow-hard);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.12s,
+    transform 0.08s;
+}
+.combo-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: var(--nes-field);
+  border: 1px solid var(--panel-edge);
+  box-shadow: none;
+  padding: 8px 10px;
+  text-transform: none;
+  font-family: var(--font-body);
+  border-radius: 8px;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.12s,
+    transform 0.08s;
+}
+input {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--field);
+  border: 1px solid var(--panel-edge);
+  padding: 10px;
+  border-radius: 8px;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.12s,
+    transform 0.08s;
+}
+.app-nav button {
+  background: none;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink-dim);
+  border: none;
+  box-shadow: none;
+  padding: 4px 1px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.12s,
+    transform 0.08s;
+}
+
+/* At 360 wide, "Leaderboard" was a pixel or two from wrapping. */
+@media (max-width: 900px) {
+  .app-nav button {
+    font-size: 12px;
+    padding: 3px 1px;
+  }
+}
+
+/*
+ * Two rows on a phone. The logo, gear and account are on the first and the sections are on the
+ * second.
+ */
+@media (max-width: 720px) {
+  .top-bar {
+    display: grid;
+    grid-template-columns: 1fr auto minmax(0, max-content);
+    padding: 8px 12px 6px;
+  }
+  /* Only the avatar and name on a phone. */
+  .top-bar .identity,
+  .top-bar .chip-body,
+  .top-bar .chip-id {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .top-bar .profile-chip {
+    max-width: 100%;
+  }
+  .top-bar .profile-chip .chip-id > :not(.chip-username):last-child {
+    display: none;
+  }
+  .top-bar .chip-username {
+    max-width: 104px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .gear-button {
+    font-size: 16px;
+    padding: 8px 10px;
+  }
+  .bar-guest-actions .accent-button {
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+  .top-bar .app-nav {
+    order: 1;
+    grid-column: 1 / -1;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+  .top-bar .app-nav button {
+    padding: 8px 1px;
+  }
+}
+
+.keycap:active,
+.padcap:active {
+  transform: translateY(1px);
+}
+
+.star-rating .star:hover {
+  transform: scale(1.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .option-pills button,
+  .option-pills-thumb,
+  .toggle,
+  .toggle-knob,
+  .keycap,
+  .padcap,
+  .combo-row,
+  .category-chip,
+  .app-nav button,
+  .seg-tabs-btn,
+  .star-rating .star,
+  select,
+  input {
+    transition: none;
+  }
+
+  .star-rating .star:hover {
+    transform: none;
+  }
+}

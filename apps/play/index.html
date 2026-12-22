@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f1218" />
+    <title>Maxout: NES Stacking Trainer</title>
+    <!-- Search engines and link previews read this. -->
+    <meta
+      name="description"
+      content="Play NES Tetris in your browser, then see which pieces cost you. Play ranked matches against people and bots, solve puzzles, or connect your own console. Free to play."
+    />
+    <link rel="canonical" href="https://maxout.art/" />
+    <!-- Link previews. Every page shares one. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Maxout" />
+    <meta property="og:title" content="Maxout: NES Stacking Trainer" />
+    <meta
+      property="og:description"
+      content="Play NES Tetris in your browser, then see which pieces cost you. Play ranked matches against people and bots, solve puzzles, or connect your own console. Free to play."
+    />
+    <meta property="og:url" content="https://maxout.art/" />
+    <meta property="og:image" content="https://maxout.art/share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Lets people add it to a home screen. No service worker, so nobody gets stuck on an old version. -->
+    <link rel="manifest" href="/site.webmanifest" />
+    <!-- Dark from the first moment, so a slow connection never sees a white flash. -->
+    <style>
+      html {
+        background: #0f1218;
+      }
+      .boot-splash {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        color: #efe9e0;
+        opacity: 0.5;
+        font:
+          700 22px system-ui,
+          sans-serif;
+      }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"><p class="boot-splash">Maxout</p></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

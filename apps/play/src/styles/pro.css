@@ -1,0 +1,150 @@
+/* Not found pages, the coaching report and MAXOUT Pro. */
+
+.guard-page {
+  max-width: 480px;
+  margin: 48px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+/* For something you need an account for. It looks like the card it replaces. */
+.signup-wall {
+  max-width: 560px;
+  margin: 24px auto;
+  padding: 26px 28px 30px;
+}
+
+/* The Duels card already has space around it. */
+.duel-card .signup-wall {
+  padding: 0;
+}
+
+/* The coaching report */
+.coach-lens-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.coach-lens-options button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.coach-board-pair {
+  display: flex;
+  gap: var(--space);
+  flex-wrap: wrap;
+}
+.coach-board {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.coach-board-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-dim);
+}
+.coach-board-canvas {
+  width: 110px;
+  height: 220px;
+  border: 1px solid var(--panel-edge);
+  border-radius: 4px;
+  image-rendering: pixelated;
+}
+.coach-move {
+  margin-bottom: var(--space);
+}
+.coach-table-scroll {
+  overflow-x: auto;
+}
+
+/* The report scrolls inside the panel, so the board stays in view. */
+.coach-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+.coach-panel p {
+  margin: 0;
+}
+.coach-panel-full {
+  margin-top: 4px;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.pro-page {
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pro-lead {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+}
+.pro-page p {
+  margin: 0;
+}
+.pro-perks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 720px) {
+  .pro-perks {
+    grid-template-columns: 1fr;
+  }
+}
+.pro-perk {
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pro-perk-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+.pro-price-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 4px;
+}
+.pro-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+.pro-free-note {
+  margin-top: 8px;
+}
+.pro-gate {
+  margin-top: 4px;
+  padding: 14px 16px;
+  border: 1px dashed var(--panel-edge);
+  border-radius: 10px;
+  background: var(--field);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+.pro-gate-heading {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0;
+}

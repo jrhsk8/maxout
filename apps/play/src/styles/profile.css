@@ -1,0 +1,942 @@
+/* Profiles, avatars and calling cards. */
+
+.profile {
+  max-width: 1180px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+.profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 316px;
+  gap: 20px;
+  align-items: start;
+}
+.profile-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.profile-main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* The same shape as the page, so nothing jumps when it loads. */
+.skeleton-block {
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-radius: 10px;
+  opacity: 0.55;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+.skeleton-identity {
+  height: 142px;
+}
+.skeleton-cards {
+  height: 105px;
+}
+.skeleton-accuracy {
+  height: 200px;
+}
+.skeleton-panel {
+  height: 130px;
+}
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.65;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block {
+    animation: none;
+  }
+}
+
+.profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-radius: 10px;
+  padding: 20px 22px;
+}
+/* BlockAvatar.tsx works out the size and colors. */
+.block-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  /* The biggest size is meant to be cropped. */
+  overflow: hidden;
+}
+.block-avatar-grid {
+  display: grid;
+}
+.block-avatar-cell {
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.block-avatar.block-avatar-framed {
+  border-radius: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  background: var(--nes-field);
+}
+
+.country-flag {
+  height: 0.95em;
+  width: auto;
+  aspect-ratio: 640 / 480;
+  display: inline-block;
+  vertical-align: -0.12em;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+.country-flag-lg {
+  height: 22px;
+  vertical-align: middle;
+}
+.country-flag-loading {
+  visibility: hidden;
+}
+
+/* The avatar is never here, only on the profile. */
+.name-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* Your own avatar is the button for changing it. */
+.avatar-edit {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 0;
+  cursor: pointer;
+}
+.avatar-edit .avatar-edit-ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: 0;
+  border: 2px solid var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.avatar-edit:hover .avatar-edit-ring,
+.avatar-edit:focus-visible .avatar-edit-ring {
+  opacity: 1;
+}
+.avatar-edit:focus-visible {
+  outline: none;
+}
+.avatar-edit .avatar-edit-pencil {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0;
+  background: rgba(6, 8, 12, 0.5);
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.avatar-edit:hover .avatar-edit-pencil,
+.avatar-edit:focus-visible .avatar-edit-pencil {
+  opacity: 1;
+}
+
+/* It's always on the page, so it can slide in and doesn't start over when you change something. */
+.avatar-studio-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(6, 8, 12, 0.72);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.2s ease,
+    visibility 0.2s ease;
+}
+.avatar-studio-scrim.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+.avatar-studio {
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-radius: 16px;
+  box-shadow: var(--shadow-hard);
+  transform: translateY(16px) scale(0.985);
+  opacity: 0.6;
+  transition:
+    transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1),
+    opacity 0.24s ease;
+}
+.avatar-studio-scrim.is-open .avatar-studio {
+  transform: none;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .avatar-studio-scrim,
+  .avatar-studio {
+    transition: none;
+  }
+}
+@media (max-width: 720px) {
+  .avatar-studio {
+    grid-template-columns: 1fr;
+  }
+}
+.avatar-studio-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  padding: 22px;
+  border-right: 1px solid var(--panel-edge);
+  background: var(--field);
+}
+@media (max-width: 720px) {
+  .avatar-studio-side {
+    border-right: none;
+    border-bottom: 1px solid var(--panel-edge);
+  }
+}
+.avatar-studio-title {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.avatar-studio-preview {
+  position: relative;
+}
+.avatar-lock-badge {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--badge-pro);
+  background: var(--panel);
+  border: 1px solid var(--badge-pro);
+  border-radius: 999px;
+  padding: 3px 8px;
+}
+.avatar-studio-caption {
+  font-size: 12px;
+  color: var(--ink-dim);
+  line-height: 1.5;
+}
+.avatar-studio-main {
+  display: grid;
+  gap: 12px;
+  padding: 22px;
+  min-width: 0;
+}
+.avatar-studio-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.avatar-studio-head h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.avatar-studio-close {
+  border: none;
+  background: transparent;
+  color: var(--ink-dim);
+  font-size: 22px;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.avatar-studio-close:hover {
+  color: var(--ink);
+  background: var(--raised);
+}
+.avatar-studio-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.identity-save {
+  font-size: 11px;
+}
+.identity-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-dim);
+  line-height: 1.5;
+}
+.identity-hint-locked {
+  color: var(--badge-pro);
+}
+.identity-field {
+  display: grid;
+  gap: 6px;
+}
+.identity-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.identity-swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  background: var(--raised);
+  border: 1px solid var(--panel-edge);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.identity-swatch:hover {
+  border-color: var(--edge-hover);
+}
+.identity-swatch.is-selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.identity-pro-marker {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--badge-pro);
+  border: 1px solid var(--badge-pro);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.glitch-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.glitch-select-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: center;
+}
+.glitch-select-swatch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  background: var(--nes-field);
+  border: 1px solid var(--panel-edge);
+  border-radius: 8px;
+}
+
+.country-select-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rot-scale {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 18px;
+  align-items: start;
+}
+.size-field {
+  justify-items: start;
+}
+.size-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.btn-size {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
+  border-radius: 6px;
+}
+/* Bars that get taller, like the logo */
+.size-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 22px;
+  padding: 0 2px;
+}
+.size-bars i {
+  width: 4px;
+  border-radius: 1px;
+  background: var(--panel-edge);
+  transition: background 0.15s;
+}
+.size-bars i:nth-child(1) {
+  height: 6px;
+}
+.size-bars i:nth-child(2) {
+  height: 9px;
+}
+.size-bars i:nth-child(3) {
+  height: 12px;
+}
+.size-bars i:nth-child(4) {
+  height: 15px;
+}
+.size-bars i:nth-child(5) {
+  height: 18px;
+}
+.size-bars i:nth-child(6) {
+  height: 21px;
+}
+.size-bars i.on {
+  background: var(--accent);
+}
+.profile-identity-text {
+  min-width: 0;
+}
+.profile-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  line-height: 1.05;
+  color: var(--ink);
+}
+.profile-sub {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--ink-dim);
+}
+.profile-sub-faint {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+.profile-rank {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex: none;
+}
+.profile-rank-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  background: var(--raised);
+  border: 1px solid var(--panel-edge);
+  border-radius: 8px;
+  padding: 6px 12px;
+  color: var(--ink);
+}
+.profile-rank-label {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.profile-rank-pct {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.profile-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+/* The look comes from .statbox. */
+.profile-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+}
+.profile-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.profile-card-tag {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mode-solo);
+}
+.profile-card-hint {
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+.profile-trend {
+  width: 100%;
+  height: 30px;
+  margin-top: 8px;
+  overflow: visible;
+}
+.profile-trend-good polyline {
+  stroke: var(--good);
+}
+.profile-trend-good circle {
+  fill: var(--good);
+}
+.profile-trend-accent polyline {
+  stroke: var(--accent);
+}
+.profile-trend-accent circle {
+  fill: var(--accent);
+}
+.profile-trend-blue polyline {
+  stroke: var(--mode-solo);
+}
+.profile-trend-blue circle {
+  fill: var(--mode-solo);
+}
+
+.profile-delta {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.profile-delta-up {
+  color: var(--good);
+}
+.profile-delta-down {
+  color: var(--bad);
+}
+.profile-delta-pb {
+  color: var(--accent);
+}
+
+.profile-accuracy {
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-radius: 10px;
+  padding: 18px 20px;
+}
+.profile-focus {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--panel-edge);
+}
+.profile-focus-label {
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.profile-focus-btn {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--raised);
+  color: var(--ink);
+  border: 1px solid var(--panel-edge);
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.profile-focus-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.profile-panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.profile-panel-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.profile-link {
+  font-size: 12px;
+  color: var(--ink-dim);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.profile-link:hover {
+  color: var(--ink);
+}
+
+.calling-card {
+  padding: 16px 20px 18px;
+  --card-accent: var(--accent);
+}
+.calling-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+.calling-card-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.calling-card-username {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.calling-card-row {
+  display: grid;
+  grid-template-columns: 1.15fr auto 1fr;
+  align-items: center;
+  gap: 18px;
+}
+.calling-card-lead b {
+  display: block;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.calling-card-lead span {
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+.calling-card-rule {
+  width: 1px;
+  align-self: stretch;
+  background: var(--panel-edge);
+}
+.calling-card-support {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.calling-card-support > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.calling-card-support b {
+  font-size: 18px;
+  color: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.calling-card-support span {
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+.calling-card.accent-fill {
+  background: color-mix(in srgb, var(--card-accent) 7%, var(--panel));
+  border-color: color-mix(in srgb, var(--card-accent) 22%, var(--panel-edge));
+}
+
+/* The pencil floats over the corner, so it doesn't make the card taller. */
+.calling-card-slot {
+  position: relative;
+}
+.calling-card-edit {
+  position: absolute;
+  /* Just outside the corner, so it doesn't cover the badge. */
+  top: -10px;
+  right: -10px;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--ink-dim);
+  background: var(--raised);
+  border: 1px solid var(--panel-edge);
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0.75;
+  transition:
+    opacity 0.15s ease,
+    color 0.15s ease;
+}
+.calling-card-edit:hover,
+.calling-card-edit:focus-visible {
+  opacity: 1;
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+/* The preview goes on top here and not beside it. */
+.avatar-studio.calling-card-studio {
+  grid-template-columns: 1fr;
+  max-width: 460px;
+}
+.calling-card-studio .avatar-studio-side {
+  border-right: none;
+  border-bottom: 1px solid var(--panel-edge);
+}
+.calling-card-preview {
+  width: 100%;
+  max-width: 340px;
+}
+
+.studio-section {
+  display: grid;
+  gap: 8px;
+}
+.slot-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.slot-row {
+  display: grid;
+  grid-template-columns: 30px 1fr 44px;
+  align-items: center;
+  gap: 10px;
+}
+.slot-num {
+  font-family: var(--font-meta);
+  font-size: 11px;
+  color: var(--ink-faint);
+  text-align: center;
+}
+.slot-num.lead {
+  color: var(--accent);
+  font-weight: 700;
+}
+.sig-select {
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--field);
+  border: 1px solid var(--panel-edge);
+  border-radius: 8px;
+  padding: 9px 10px;
+}
+.slot-reorder {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.slot-reorder button {
+  background: var(--raised);
+  border: 1px solid var(--panel-edge);
+  color: var(--ink-dim);
+  font-size: 9px;
+  line-height: 1;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+.slot-reorder button:first-child {
+  border-radius: 4px 4px 0 0;
+}
+.slot-reorder button:last-child {
+  border-radius: 0 0 4px 4px;
+  border-top: none;
+}
+.slot-reorder button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.accent-swatches {
+  display: flex;
+  gap: 8px;
+}
+.accent-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--panel-edge);
+  cursor: pointer;
+  padding: 0;
+}
+.accent-swatch.is-picked {
+  border-color: var(--ink);
+  box-shadow:
+    0 0 0 2px var(--nes-black),
+    0 0 0 3px var(--ink-faint);
+}
+.accent-swatch:disabled {
+  cursor: default;
+}
+/* Free players can try the colors but not save them. */
+.locked-section {
+  margin-top: 4px;
+  padding: 14px 16px;
+  border: 1px dashed var(--panel-edge);
+  border-radius: 10px;
+  background: var(--field);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* It floats over the preview on the other one. Here it's in the page. */
+.locked-section .avatar-lock-badge {
+  position: static;
+  transform: none;
+  left: auto;
+  bottom: auto;
+  align-self: flex-start;
+}
+.locked-copy {
+  font-size: 12px;
+  color: var(--ink-dim);
+  line-height: 1.5;
+  margin: 0;
+}
+.locked-fields {
+  opacity: 0.45;
+  filter: grayscale(0.4);
+  pointer-events: none;
+}
+
+/* Both calling cards before a match */
+.duel-reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: rgba(0, 0, 0, 0.74);
+  cursor: pointer;
+  flex-wrap: wrap;
+  margin: 10px 0 4px;
+}
+.duel-reveal-card {
+  width: 320px;
+  max-width: 100%;
+}
+.duel-reveal-vs {
+  font-family: var(--font-meta);
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+}
+
+.profile-activity {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.profile-activity-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--panel-edge);
+}
+.profile-activity-row:first-child {
+  border-top: none;
+}
+.profile-dot {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 3px;
+}
+.profile-dot-puzzle {
+  background: var(--mode-puzzle);
+}
+.profile-dot-solo {
+  background: var(--mode-solo);
+}
+.profile-dot-duel {
+  background: var(--mode-ranked);
+}
+.profile-activity-text {
+  min-width: 0;
+  flex: 1;
+}
+.profile-activity-title {
+  font-size: 13.5px;
+  color: var(--ink);
+  line-height: 1.3;
+}
+.profile-activity-meta {
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+.profile-empty {
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+
+@media (max-width: 900px) {
+  .profile-grid,
+  .profile-cards {
+    grid-template-columns: 1fr;
+  }
+  .profile-identity {
+    flex-wrap: wrap;
+  }
+  .profile-rank {
+    margin-left: 0;
+    align-items: flex-start;
+  }
+  /* Leave out the charts on a phone. */
+  .profile-trend,
+  .profile-accuracy {
+    display: none;
+  }
+}

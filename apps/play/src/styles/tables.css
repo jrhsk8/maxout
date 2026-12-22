@@ -1,0 +1,542 @@
+/* Notices, tables of games, filters and result badges. */
+
+/* Every notice looks the same except for its color. */
+.notice {
+  --banner-hue: var(--ink-faint);
+  border: 1px solid color-mix(in srgb, var(--banner-hue) 30%, var(--panel-edge));
+  border-left: 4px solid var(--banner-hue);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--banner-hue) 7%, var(--raised));
+  padding: 12px 16px;
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--ink-dim);
+  line-height: 1.55;
+}
+
+.notice-info {
+  --banner-hue: var(--nes-blue);
+}
+
+.notice-warn {
+  --banner-hue: var(--warn);
+}
+
+.notice-bad {
+  --banner-hue: var(--nes-red);
+}
+
+.notice-good {
+  --banner-hue: var(--good);
+}
+
+.notice b {
+  color: var(--ink);
+}
+
+.notice .duel-actions {
+  padding-top: 10px;
+}
+
+.statbox-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.statbox {
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius-card);
+  background: var(--raised);
+  padding: 9px 16px;
+  min-width: 70px;
+}
+
+.statbox-label {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 4px;
+}
+
+/* Don't line up digits here. This font makes commas as wide as a digit when it does. */
+.statbox-value {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+.statbox-value.is-good {
+  color: var(--good);
+}
+.statbox-value.is-bad {
+  color: var(--bad);
+}
+
+/* Every table of games or players uses this. */
+.record-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.record-table th {
+  padding: 13px 16px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  border-bottom: 1px solid var(--panel-edge);
+  text-align: left;
+}
+
+.record-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--panel-edge);
+  vertical-align: middle;
+  font-size: 14px;
+}
+
+.record-table tbody tr {
+  transition: background 0.12s;
+}
+
+.record-table tbody tr:hover {
+  background: var(--raised);
+}
+
+.record-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Your own row */
+.record-table tbody tr[data-me] {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.record-table tbody tr[data-me]:hover {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.record-table-bar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.record-table-bar .facets-row,
+.record-table-bar .leaderboard-facets {
+  margin: 0 auto 0 0;
+}
+
+.cell-center {
+  text-align: center;
+}
+
+.cell-right {
+  text-align: right;
+}
+
+/* Without this, `.record-table th` wins and the headings don't line up with their numbers. */
+.record-table th.cell-center {
+  text-align: center;
+}
+
+.record-table th.cell-right {
+  text-align: right;
+}
+
+.cell-num {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-dim);
+  font-size: 13px;
+}
+
+/* Hide some columns on a phone so the rest fit. */
+@media (max-width: 720px) {
+  .record-table .cell-narrow-hidden {
+    display: none;
+  }
+}
+
+/* These are the widest things on a phone. */
+@media (max-width: 720px) {
+  /* The badge next to the name was pushing the score off the edge. */
+  .record-table th,
+  .record-table td {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  .record-table .name-link,
+  .record-table .opp-name {
+    max-width: 30vw;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  /* A long name with a badge can't push the score off the edge. */
+  .record-table .name-row {
+    max-width: calc(100vw - 224px);
+  }
+
+  .record-table .player-badge {
+    font-size: 9px;
+    padding: 1px 5px;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .seg-tabs,
+  .mode-seg {
+    flex-wrap: wrap;
+  }
+
+  .seg-tabs-btn,
+  .mode-seg-btn {
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
+
+  .record-table-bar {
+    flex-wrap: wrap;
+  }
+}
+
+/* The three modes share a row on a phone. */
+@media (max-width: 720px) {
+  .mode-seg {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 2px;
+  }
+  .mode-seg-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px 2px;
+    font-size: 13px;
+  }
+}
+
+.when-time {
+  color: var(--ink);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.when-date {
+  color: var(--ink-faint);
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+.opp-cell {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.opp-name,
+.name-link {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Looks like text so you can select and copy it. */
+.name-link {
+  cursor: pointer;
+  /* It only gets a line under it when you point at it. */
+  text-decoration: none;
+}
+
+.name-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.chip-tag {
+  flex: none;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  border: 1px solid var(--panel-edge);
+  border-radius: 4px;
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+
+.chip-tag-gap {
+  margin-left: 6px;
+}
+
+.facets-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 12px 0;
+}
+.facet-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--panel-edge);
+  border-radius: 6px;
+  padding: 6px 12px;
+  margin: 0;
+}
+.facet-group legend {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  padding: 0 4px;
+}
+/* Every label is uppercase unless it says so here. */
+.facet-check {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--ink-faint);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.facet-check input {
+  accent-color: var(--tag-maneuver);
+  cursor: pointer;
+}
+
+.sort-th {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.sort-th:hover {
+  color: var(--ink);
+}
+.cell-center .sort-th {
+  justify-content: center;
+}
+.cell-right .sort-th {
+  justify-content: flex-end;
+}
+.sort-ind {
+  display: inline-flex;
+  align-items: center;
+  font-size: 9px;
+  color: var(--tag-maneuver);
+}
+.sort-rank {
+  font-size: 8px;
+  vertical-align: super;
+  margin-left: 1px;
+}
+
+.watch-pairing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.watch-player {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 4px 2px;
+  cursor: pointer;
+}
+.watch-player:hover .watch-player-name {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.watch-player-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.watch-rating {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-dim);
+  font-variant-numeric: tabular-nums;
+}
+.watch-vs {
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+.watch-feature-tag {
+  flex: none;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--nes-green);
+  border: 1px solid var(--nes-green);
+  padding: 2px 5px;
+  margin-right: 4px;
+}
+.watch-feature .watch-player-name {
+  color: var(--ink);
+}
+
+.score-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.score-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+/* Don't line up digits here. This font makes commas as wide as a digit when it does. */
+.score-you {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.score-you.is-win {
+  color: var(--good);
+}
+
+.score-you.is-missing {
+  color: var(--ink-faint);
+}
+
+.score-vs {
+  color: var(--ink-faint);
+  font-size: 10px;
+  padding: 0 8px;
+}
+
+.score-them {
+  color: var(--ink-dim);
+}
+
+.margin-bar {
+  display: flex;
+  height: 6px;
+  border: 1px solid var(--panel-edge);
+  overflow: hidden;
+}
+
+.margin-fill {
+  background: var(--accent);
+}
+
+.margin-fill.is-win {
+  background: var(--good);
+}
+
+.margin-rest {
+  flex: 1 1 auto;
+  background: var(--nes-grey-dark);
+}
+
+.margin-pending {
+  flex: 1 1 auto;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--panel-edge),
+    var(--panel-edge) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 11px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.badge-win {
+  color: var(--good);
+  border: 1px solid var(--good);
+  background: color-mix(in srgb, var(--good) 12%, transparent);
+}
+
+.badge-loss {
+  color: var(--bad);
+  border: 1px solid color-mix(in srgb, var(--bad) 55%, transparent);
+  background: color-mix(in srgb, var(--bad) 10%, transparent);
+}
+
+.badge-draw {
+  color: var(--ink);
+  border: 1px solid var(--panel-edge);
+  background: var(--raised);
+}
+
+.badge-pending {
+  color: var(--ink-dim);
+  border: 1px dashed var(--panel-edge);
+  background: transparent;
+}
+
+.badge-void {
+  color: var(--ink-faint);
+  border: 1px dashed var(--panel-edge);
+  background: transparent;
+}
+
+.badge-abandoned {
+  color: var(--ink-faint);
+  border: 1px solid var(--panel-edge);
+  background: transparent;
+}
+
+.rating-move {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.rating-move.is-empty {
+  color: var(--ink-faint);
+}

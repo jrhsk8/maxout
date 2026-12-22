@@ -1,0 +1,2 @@
+# LF everywhere, so Prettier reads the same bytes on every machine.
+* text=auto eol=lf

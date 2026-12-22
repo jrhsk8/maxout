@@ -1,0 +1,102 @@
+/* Colors, spacing, and plain elements. */
+
+:root {
+  /* The board */
+  --nes-field: #000000;
+  --nes-white: #fcfcfc;
+  --nes-red: #d82800;
+  --nes-blue: #0058f8;
+
+  /* The page */
+  --nes-black: #0f1218; /* page background */
+  --nes-grey: #a8a8a8; /* inside edge of the board */
+  --nes-grey-dark: #555555; /* outside edge of the board */
+  --nes-gold: #ff8b42; /* old name for --accent */
+
+  --accent: #ff8b42; /* the logo's orange, for buttons and links */
+  --on-accent: #1a0f06; /* text on orange */
+  --accent-hover: #ffa467;
+  /* One color for each mode, everywhere the mode is named */
+  --mode-solo: #4d95ff;
+  --mode-ranked: #3ddc84;
+  --mode-puzzle: #ff8b42;
+  --mode: var(--accent); /* the color of the page's own mode */
+  --good: #3ddc84;
+  --bad: #ff5d5d;
+  --warn: #ffc542;
+  --bad-bright: #ffb9b5; /* errors on a red background */
+  --info-bright: #a8c4ff; /* text on a blue background */
+  --raised: #212838;
+  --raised-hover: #2b3448; /* button when you point at it */
+  --edge-hover: #4a5670; /* button's edge when you point at it */
+  --field: #0a0c11; /* boxes you type in */
+  --topbar: #151924; /* top bar */
+
+  /* Puzzle types and labels */
+  --tag-maneuver: #7ba9ff;
+  --tag-stack: #c3a1f5;
+  --tag-waste: #43d1cc;
+  --badge-pro: #b57edc;
+  /* The normal error red is too light for a badge. */
+  --badge-dev: #ec7053;
+
+  /* Colors from the game, for highlights. Don't overdo it. */
+  --nes-teal: #3cbcfc;
+  --nes-green: #00a800;
+  --nes-orange: #fca044; /* the orange from level 19 */
+  --nes-blue-soft: #5b9cf6; /* --nes-blue is too dark for text */
+
+  --panel: #181d28;
+  --panel-edge: #2b3345;
+  --ink: #f3f5fa;
+  --ink-dim: #aab4c8;
+  /* Captions and hints. Has to stay readable on every background here. */
+  --ink-faint: #8b96ad;
+
+  /* One font for the whole site */
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-body: 'Schibsted Grotesk', system-ui, -apple-system, sans-serif;
+
+  --space: 16px;
+  --shadow-hard: 0 14px 40px rgba(0, 0, 0, 0.4);
+  --radius-card: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+}
+
+/* Anything that sets its own color wins over this. */
+a {
+  color: var(--accent);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background-color: var(--nes-black);
+  /* A little blue behind the top bar, so the orange stands out. */
+  background-image: radial-gradient(
+    1100px 420px at 50% -160px,
+    color-mix(in srgb, var(--nes-blue) 24%, transparent),
+    transparent
+  );
+  background-repeat: no-repeat;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+  image-rendering: pixelated;
+}
+
+/* The rule above makes every SVG blocky, which looks bad on a line chart. */
+.trend-svg {
+  image-rendering: auto;
+}

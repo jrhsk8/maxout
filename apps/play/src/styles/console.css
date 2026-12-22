@@ -1,0 +1,152 @@
+/* Connecting a real console. */
+
+.capture-layout {
+  display: flex;
+  gap: 24px;
+  margin-top: var(--space);
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+/* The video */
+.capture-stage {
+  position: relative;
+  max-width: 450px;
+  border: 1px solid var(--panel-edge);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #000;
+  line-height: 0;
+}
+.capture-stage video {
+  display: block;
+  width: 100%;
+}
+
+/* Where to click */
+.capture-hint {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.78);
+  color: var(--nes-white);
+  font-size: 13px;
+  line-height: 1.5;
+  pointer-events: none;
+}
+.capture-hint .capture-hint-failure {
+  color: var(--bad-bright);
+  margin-top: 4px;
+}
+
+.cal-region {
+  position: absolute;
+  pointer-events: none;
+  border: 2px solid;
+}
+.cal-region.cal-board {
+  border-color: #6fcf7c;
+}
+.cal-region.cal-next {
+  border-color: #6ea8fe;
+}
+.cal-region.cal-score {
+  border-color: #e0b25f;
+}
+.cal-region.cal-lines {
+  border-color: #c98ae0;
+}
+.cal-region.cal-drag {
+  border-style: dashed;
+  border-color: #ddd;
+}
+
+.capture-readout {
+  flex: 0 1 280px;
+  min-width: 240px;
+}
+
+.capture-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.capture-checklist li {
+  margin: 4px 0;
+}
+
+.capture-checklist-hint {
+  font-size: 12px;
+  margin: 2px 0 0 18px;
+}
+
+.capture-ready {
+  border: 1px solid var(--good);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 10px;
+}
+
+/* These are all different things, so each one sets its own space above. */
+.capture-connect-intro {
+  margin-top: 0;
+}
+.capture-row-gap {
+  margin-top: 8px;
+}
+.capture-section-gap {
+  margin-top: 12px;
+}
+.capture-note-gap {
+  margin-top: 4px;
+}
+.capture-seed-status-gap {
+  margin-top: 6px;
+}
+
+/* Starts from zero, or its long hints push the panel off the row. */
+.capture-main {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* The video next to what we read from it */
+.capture-compare {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  flex-wrap: nowrap;
+}
+.capture-compare .capture-stage {
+  flex: 1 1 auto;
+  min-width: 240px;
+}
+
+/* The real solo board, only smaller, so the two can't look different. */
+.capture-mini-solo {
+  flex: none;
+  width: 262px;
+  height: 314px;
+  overflow: hidden;
+}
+.capture-mini-solo .nes-screen {
+  width: 436px;
+  transform: scale(0.6);
+  transform-origin: top left;
+}
+
+.capture-advanced {
+  margin-top: 8px;
+}
+.capture-advanced summary {
+  color: var(--ink-dim);
+  cursor: pointer;
+  font-size: 13px;
+}
+.capture-advanced summary:hover {
+  color: var(--ink);
+}

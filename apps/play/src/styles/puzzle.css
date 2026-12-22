@@ -1,0 +1,594 @@
+/* The puzzle page: the board, the next box, difficulty charts, the answer list and sign-up forms. */
+
+/* The board is always in the middle and never moves. */
+.play-screen {
+  /* Set up here so the next box can use the same block size. */
+  --board-width: min(86vw, 36vh, calc((100vh - 16rem) / 2));
+  display: grid;
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr) minmax(0, 260px);
+  gap: calc(var(--space) * 1.5);
+  align-items: center;
+  align-content: center;
+  min-height: calc(100vh - 9rem);
+}
+
+.flank-left {
+  grid-column: 1;
+}
+
+.flank-right {
+  grid-column: 3;
+}
+
+/* The board stays where it was while you played. */
+.feedback {
+  display: contents;
+}
+
+.play-instruction {
+  margin: 0;
+  text-align: center;
+  color: var(--ink);
+}
+
+.puzzle-ready {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  padding: 44px 40px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.puzzle-ready .screen-kicker {
+  margin: 0;
+}
+
+.puzzle-ready .muted {
+  margin: 0 0 14px;
+}
+
+.puzzle-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0 0 0.3rem;
+  font-size: 9px;
+}
+.puzzle-title-label {
+  color: var(--ink-dim);
+  letter-spacing: 0.04em;
+}
+.puzzle-share {
+  font: inherit;
+  font-size: 8px;
+  color: var(--ink);
+  background: transparent;
+  border: 2px solid var(--ink-dim);
+  padding: 3px 6px;
+  cursor: pointer;
+}
+.puzzle-share:hover {
+  border-color: var(--ink);
+}
+
+.tag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem;
+  list-style: none;
+  margin: 0 0 0.4rem;
+  padding: 0;
+}
+
+.drill-picker {
+  max-width: 36rem;
+  margin: 1rem auto;
+  padding: 0 1rem;
+  text-align: center;
+}
+.drill-chips {
+  margin: 1rem 0;
+}
+.drill-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  font-size: 8px;
+  color: var(--nes-gold);
+  margin: 0.4rem 0;
+}
+.drill-note,
+.drill-tag-note {
+  color: var(--nes-gold);
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.acc-chart {
+  margin: 0 0 1rem;
+}
+.profile-accuracy .acc-chart {
+  margin: 0;
+}
+
+.acc-chart.is-compact {
+  margin-bottom: 0.75rem;
+}
+
+.acc-chart.is-compact .acc-chart-head {
+  margin-bottom: 6px;
+}
+
+.acc-chart.is-compact .acc-chart-list {
+  gap: 5px;
+}
+
+.acc-chart.is-compact .acc-chart-row {
+  grid-template-columns: 96px 1fr 34px;
+  gap: 10px;
+}
+
+.acc-chart.is-compact .acc-chart-track {
+  height: 5px;
+}
+
+.acc-chart.is-compact .acc-chart-label,
+.acc-chart.is-compact .acc-chart-pct {
+  font-size: 11px;
+}
+.acc-chart-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.acc-chart-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.acc-chart-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.acc-chart-caret {
+  font-size: 10px;
+  color: var(--ink-faint);
+}
+
+.acc-chart-toggle:hover .acc-chart-caret {
+  color: var(--ink);
+}
+.acc-chart-hint {
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+.acc-chart-empty {
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+.acc-chart-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.acc-chart-row {
+  display: grid;
+  grid-template-columns: 112px 1fr 38px;
+  align-items: center;
+  gap: 12px;
+}
+.acc-chart-label {
+  font-size: 12px;
+  color: var(--ink-dim);
+}
+.acc-chart-track {
+  display: block;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--raised);
+  overflow: hidden;
+}
+.acc-chart-fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  /* Grows from the left. */
+  transform-origin: left;
+}
+.acc-chart-good {
+  background: var(--good);
+}
+.acc-chart-accent {
+  background: var(--accent);
+}
+.acc-chart-bad {
+  background: var(--bad);
+}
+.acc-chart-pct {
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Twice as tall as it is wide. */
+.board-well {
+  display: inline-block;
+  padding: 5px;
+  background: var(--nes-field);
+  border: 2px solid var(--nes-grey);
+  box-shadow:
+    0 0 0 1px var(--nes-field),
+    0 0 0 3px var(--nes-grey-dark);
+  line-height: 0;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 0;
+  width: var(--board-width, min(86vw, 320px));
+  position: relative;
+}
+
+.nes-cell {
+  aspect-ratio: 1 / 1;
+  background-color: var(--nes-field);
+  background-size: 100% 100%;
+}
+
+.cell.is-highlight {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/*
+ * A phone can't use a capture card. This checks for a touch screen and not the width, because
+ * people play with a narrow window next to an emulator.
+ */
+@media (any-hover: none) and (any-pointer: coarse) {
+  .feed-panel,
+  .duel-feed-slot,
+  [data-testid='duel-play-on'],
+  [data-testid='solo-play-on'] {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  #root {
+    padding: 8px;
+  }
+  /* If the phone is too short for all of it, let the page scroll. */
+  .account {
+    min-height: 100dvh;
+  }
+  /* The sections always show. There's no menu button. */
+  .top-bar {
+    margin-bottom: 4px;
+    gap: 8px;
+  }
+  .profile-chip {
+    gap: 8px;
+    padding: 5px 8px;
+  }
+  /* Only the avatar and name on a phone. */
+  .profile-chip .chip-stats {
+    display: none;
+  }
+  /* At 360 wide, "Leaderboard" was a pixel or two too long. */
+  .app-nav {
+    gap: 4px;
+  }
+
+  /* One column on a phone, with the board as high as it can go. */
+  .play-screen {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    column-gap: 10px;
+    row-gap: 8px;
+    align-content: start;
+    justify-items: center;
+    min-height: 0;
+    overflow: visible;
+    /* The next box goes beside the board, so the board gets the height. */
+    --board-width: min(56vw, calc((100dvh - 18rem) / 2));
+  }
+
+  /* The top bar already has your rating. */
+  .flank-left {
+    display: none;
+  }
+
+  .play-screen .flank-right[aria-label='next piece'] {
+    grid-column: 2;
+    grid-row: 1;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    align-self: start;
+    /* Lines it up with the top of the board. */
+    margin-top: 34px;
+  }
+
+  /* The instruction goes under the board, so the board can be higher. */
+  .play-screen .play-center {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: auto;
+  }
+  .play-center .puzzle-title {
+    order: 0;
+  }
+  .play-center .placement-input {
+    order: 1;
+  }
+  /* At least 48px, so a thumb can hit them. */
+  .placement-controls button {
+    min-height: 48px;
+  }
+  /* Less space between them, because a phone doesn't have any to spare. */
+  .play-center .placement-controls {
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .play-center .play-instruction {
+    order: 2;
+    margin: 4px 0 0;
+    font-size: 0.85rem;
+  }
+
+  .play-screen .feedback-board {
+    grid-column: 1 / -1;
+  }
+  .play-screen .flank-right.result-panel {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    min-height: 0;
+    overflow: visible;
+    margin-top: 4px;
+    padding-bottom: 16px;
+  }
+  .result-panel .combo-list {
+    margin-top: 8px;
+    gap: 4px;
+  }
+  .result-panel .combo-row {
+    padding: 6px 8px;
+  }
+  [data-testid='current-rating'] {
+    font-size: 14px;
+  }
+
+  /* A little smaller than on the board. */
+  .next-box {
+    padding: 6px 10px;
+  }
+  .next-box-label {
+    margin: 0 0 4px;
+    font-size: 8px;
+  }
+  .next-piece-grid {
+    --next-cell: calc(var(--board-width, 220px) / 13);
+  }
+}
+
+/* Cuts off anything that sticks out. */
+.flank {
+  overflow: hidden;
+}
+.play-center {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.flank > *,
+.result-panel > *,
+.next-box > *,
+.play-center > * {
+  max-width: 100%;
+}
+
+/* This looks like a card. The box around it doesn't. */
+.flank-left section[aria-label='rating'] {
+  margin: 0;
+}
+
+/*
+ * Works out the block size from the board's width, so the next piece is the same size as on the
+ * board.
+ */
+.next-piece-grid {
+  --next-cell: calc(var(--board-width, 220px) / 10);
+  display: grid;
+  grid-template-columns: repeat(4, var(--next-cell));
+  grid-template-rows: repeat(2, var(--next-cell));
+  gap: 0;
+}
+
+/* For screen readers only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+[data-testid='rating-trend'] {
+  display: block;
+  margin-top: 8px;
+  border: 1px solid var(--panel-edge);
+  background: var(--nes-field);
+  padding: 6px;
+  width: 100%;
+  height: auto;
+}
+
+.placement-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: var(--space);
+}
+
+.placement-input {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: var(--space);
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-body);
+  font-size: 9px;
+  letter-spacing: 0.5px;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+}
+
+[data-testid='view-signup'] {
+  max-width: 480px;
+  margin: 24px auto 0;
+}
+
+.oauth {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.oauth button {
+  flex: 1 1 auto;
+}
+
+.guest-btn {
+  margin-top: 12px;
+  width: 100%;
+  background: transparent;
+  border-style: dashed;
+  opacity: 0.7;
+}
+
+.guest-btn:hover {
+  opacity: 1;
+}
+
+/* The top 5 */
+
+.combo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: var(--space);
+}
+
+.combo-list-label {
+  font-family: var(--font-body);
+  font-size: 8px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin: 0 0 4px;
+}
+
+.combo-row:hover {
+  background: var(--panel);
+  border-color: var(--nes-grey-dark);
+}
+
+/* Your move, when it isn't in the top 5 */
+.combo-row.combo-yours {
+  margin-top: 6px;
+  border-style: dashed;
+}
+
+.combo-more {
+  font-size: 8px;
+  padding: 6px 10px;
+  background: var(--nes-field);
+  border: 2px dashed var(--panel-edge);
+  color: var(--ink-dim);
+  box-shadow: none;
+}
+
+/* Only admins see this. */
+.curation {
+  border: 3px dashed var(--panel-edge);
+  background: var(--panel);
+  padding: 10px;
+  margin-top: var(--space);
+}
+.curation-label {
+  font-family: var(--font-body);
+  font-size: 8px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--nes-gold);
+  margin: 0 0 8px;
+}
+.curation-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.curation-flag input {
+  width: 100%;
+  margin-top: 4px;
+}
+.curation-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.curation-status {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-dim);
+}

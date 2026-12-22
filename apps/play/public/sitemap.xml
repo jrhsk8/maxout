@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Pages search engines should know about. Add new public pages here. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://maxout.art/</loc></url>
+  <url><loc>https://maxout.art/solo</loc></url>
+  <url><loc>https://maxout.art/ranked</loc></url>
+  <url><loc>https://maxout.art/puzzles</loc></url>
+  <url><loc>https://maxout.art/leaderboard</loc></url>
+  <url><loc>https://maxout.art/controls</loc></url>
+  <url><loc>https://maxout.art/about</loc></url>
+  <url><loc>https://maxout.art/help</loc></url>
+  <url><loc>https://maxout.art/signup</loc></url>
+  <url><loc>https://maxout.art/privacy</loc></url>
+  <url><loc>https://maxout.art/terms</loc></url>
+</urlset>

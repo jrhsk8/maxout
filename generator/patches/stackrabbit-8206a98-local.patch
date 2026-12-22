@@ -1,0 +1,540 @@
+diff --git a/src/cpp_modules/src/config.hpp b/src/cpp_modules/src/config.hpp
+index 94b72d2..4b6b66a 100644
+--- a/src/cpp_modules/src/config.hpp
++++ b/src/cpp_modules/src/config.hpp
+@@ -29,6 +29,39 @@
+ #define DEFAULT_PLAYOUT_LENGTH 3
+ #define DEFAULT_PRUNING_BREADTH 20
+ 
++// ---------------------------------------------------------------------------
++// Local patches (nes-tetris-trainer). Every dial is request-scoped: reset at
++// the top of every request, and a request that omits it gets stock behavior.
++// Encoded input fields 9 and 10 are reserved (retired probe dials) so the
++// positions of the later fields stay stable for existing clients.
++//
++// tetrisGreed (#106), field 8: when > 0, clean pre-29 boards are evaluated in
++// NEAR_KILLSCREEN mode with tetrisCoef replaced by this value, so the engine
++// holds the well for tetrises the way it otherwise only does approaching 29.
++static int REQUEST_TETRIS_GREED = 0;
++// dasSafety (#158), field 11: a percent multiplier (100 = stock). When > 0
++// the selected weight profile is adjusted for a 10Hz pilot: height,
++// inaccessible-column, and extreme-gap penalties scale up by the factor and
++// burns get cheaper by it, so the engine keeps the board low, flat, and
++// DAS-reachable.
++static int REQUEST_DAS_SAFETY = 0;
++// wellColumn (#158), field 12: -2 = stock (the WELL_COLUMN define); 0-9 =
++// plan the well at that column (elite DAS pilots pass 5 from level 27, the
++// center-well switch); -1 = plan no well at all.
++static int REQUEST_WELL_COLUMN = -2;
++// distinctPlacements (Analysis top-5), field 13: when 1, getTopMoveList fully
++// sorts the pair list and keeps only the best pair per distinct first
++// placement, so the top N are N different moves. Stock ranks (first, second)
++// pairs, so its top 5 can repeat one first placement. Only the play app's
++// Analysis WASM client sends it.
++static int REQUEST_DISTINCT_PLACEMENTS = 0;
++// explainRating (Analysis "why"), field 14: when 1, rateMove also returns the
++// eval factor breakdown of the player's move as "playerExplanation", in the
++// same "factor=value;..." form getTopMoveList gives each top move. With a
++// next piece it is the breakdown of the best follow-up pair that starts with
++// the player's placement, so it lines up with the top-move breakdowns.
++static int REQUEST_EXPLAIN_RATING = 0;
++
+ // Logistics of move search and pruning
+ #define LOCK_POSITION_REPEAT_CAP_PROPORTION .25 // Only used for current+next piece search. Refers to the limit on the percent of positions considered that can have the same first move. This increases the diversity of moves considered.
+ #define SEMI_HOLE_PROPORTION 0.6f // Value used for things that are sort of like holes but not fully, e.g. unfilled wells while digging
+diff --git a/src/cpp_modules/src/eval.cpp b/src/cpp_modules/src/eval.cpp
+index 85954d3..35f72a2 100644
+--- a/src/cpp_modules/src/eval.cpp
++++ b/src/cpp_modules/src/eval.cpp
+@@ -274,6 +274,16 @@ float getInaccessibleRightFactor(int surfaceArray[10], int const maxAccessibleRi
+ }
+ 
+ float getLineClearFactor(int numLinesCleared, FastEvalWeights weights, int shouldRewardLineClears){
++  // Local patch (nes-tetris-trainer, 2026-07-31): a DAS request on a board
++  // that rewards clears (dirty 27-28 and lineout) pays for every cleared row,
++  // singles and tetrises alike, scaled with the same safety factor as the
++  // penalties. Stock routes clears through burnCoef, so a 10Hz pilot near
++  // the killscreen gets almost nothing for clearing and protects its surface
++  // instead of completing rows.
++  if (shouldRewardLineClears && REQUEST_DAS_SAFETY > 0) {
++    float scale = REQUEST_DAS_SAFETY > 100 ? REQUEST_DAS_SAFETY / 100.0f : 1.0f;
++    return 100.0f * numLinesCleared * scale;
++  }
+   return numLinesCleared == 4
+     ? weights.tetrisCoef
+     : weights.burnCoef * numLinesCleared * (shouldRewardLineClears ? -0.25 : 1);
+diff --git a/src/cpp_modules/src/eval_context.cpp b/src/cpp_modules/src/eval_context.cpp
+index 0df16c0..02a6cd9 100644
+--- a/src/cpp_modules/src/eval_context.cpp
++++ b/src/cpp_modules/src/eval_context.cpp
+@@ -29,6 +29,13 @@ AiMode getAiMode(GameState gameState, int currentMax5TapHeight, int max5TapHeigh
+   if (gameState.numTrueHoles >= 1) {
+     return DIG;
+   }
++  // Local patch (#106): request-scoped greed — clean pre-29 boards bank for
++  // tetrises like the near-killscreen mode does (LINEOUT/DIG still preempt).
++  // (Letting greed preempt DIG on 1-hole boards was probed and REFUTED:
++  // holes fester while the engine banks — more hole-pieces, pre-19 deaths.)
++  if (REQUEST_TETRIS_GREED > 0 && gameState.level < 29) {
++    return NEAR_KILLSCREEN;
++  }
+   // // Optionally play very safe on killscreen
+   // if (PLAY_SAFE_ON_KILLSCREEN && gameState.level >= 29) {
+   //   return SAFE;
+@@ -81,6 +88,10 @@ const EvalContext getEvalContext(GameState gameState, const PieceRangeContext pi
+   // Set the well column
+   if (aiMode == LINEOUT) {
+     context.wellColumn = -1;
++  } else if (REQUEST_WELL_COLUMN >= -1) {
++    // Local patch (#158): request-scoped well column (center-well switch;
++    // -1 plans no well at all, the DAS mega-drought give-up).
++    context.wellColumn = REQUEST_WELL_COLUMN;
+   } else {
+     context.wellColumn = WELL_COLUMN;
+   }
+diff --git a/src/cpp_modules/src/formatting.hpp b/src/cpp_modules/src/formatting.hpp
+index e513ef5..e125594 100644
+--- a/src/cpp_modules/src/formatting.hpp
++++ b/src/cpp_modules/src/formatting.hpp
+@@ -205,7 +205,7 @@ std::string formatEngineMoveList(list<EngineMoveData> moveList, const Piece *fir
+   return output;
+ }
+ 
+-std::string formatRateMove(float playerNoAdj, float bestNoAdj, float playerWithAdj, float bestWithAdj, bool hasNb){
++std::string formatRateMove(float playerNoAdj, float bestNoAdj, float playerWithAdj, float bestWithAdj, bool hasNb, const std::string &playerExplanation = ""){
+   std::string output = "{\"playerMoveNoAdjustment\":";
+   output += std::to_string(playerNoAdj);
+   output += ", \"bestMoveNoAdjustment\":";
+@@ -216,6 +216,12 @@ std::string formatRateMove(float playerNoAdj, float bestNoAdj, float playerWithA
+     output += ", \"bestMoveAfterAdjustment\":";
+     output += std::to_string(bestWithAdj);
+   }
++  // Local patch (Analysis "why"): present only when an explanation was requested.
++  if (!playerExplanation.empty()) {
++    output += ", \"playerExplanation\":\"";
++    output += escapeJsonString(playerExplanation);
++    output += "\"";
++  }
+   output += "}";
+   return output;
+ }
+diff --git a/src/cpp_modules/src/high_level_search.cpp b/src/cpp_modules/src/high_level_search.cpp
+index cae6342..5ed00e7 100644
+--- a/src/cpp_modules/src/high_level_search.cpp
++++ b/src/cpp_modules/src/high_level_search.cpp
+@@ -250,8 +250,13 @@ Possibility findPlayerMove(list<Possibility> possibilityList, unsigned int playe
+       }
+     }
+     if (boardEqual){
++      // Copy before erase: erase() invalidates iter, and dereferencing it
++      // afterwards is a use-after-free (it happens to work on native builds
++      // but corrupts firstPlacement under the emscripten allocator, which is
++      // the #271 dead-sentinel bug).
++      Possibility found = *iter;
+       possibilityList.erase(iter);
+-      return *iter;
++      return found;
+     }
+   }
+   // Error out
+@@ -265,10 +270,13 @@ std::string rateMove(GameState gameState, const Piece *firstPiece, const Piece *
+   list<Possibility> sortedListD2; // Includes player move
+   bool hasNb = secondPiece != NULL;
+ 
++  // Local patch (Analysis "why"): explanation strings only when requested.
++  bool explain = REQUEST_EXPLAIN_RATING != 0;
++
+   // Search depth 1
+-  searchDepth1(gameState, firstPiece, numCandidatesToPlayout, evalContext, possibilityListD1);
++  searchDepth1(gameState, firstPiece, numCandidatesToPlayout, evalContext, possibilityListD1, explain);
+   if (hasNb){
+-    searchDepth2(gameState, firstPiece, secondPiece, numCandidatesToPlayout, /* secondPieceDelay= */ 0, evalContext, possibilityListD2);
++    searchDepth2(gameState, firstPiece, secondPiece, numCandidatesToPlayout, /* secondPieceDelay= */ 0, evalContext, possibilityListD2, explain);
+   }
+   if (possibilityListD1.size() == 0 || (hasNb && possibilityListD2.size() == 0)){
+     return std::string("Error: no legal moves found");
+@@ -358,7 +366,23 @@ std::string rateMove(GameState gameState, const Piece *firstPiece, const Piece *
+     }
+   }
+ 
+-  return formatRateMove(playerValNoAdj, bestValNoAdj, playerValAfterAdj, bestValAfterAdj, hasNb);
++  // Local patch (Analysis "why"): the player's breakdown. sortedListD2 is
++  // fully sorted by shallow eval, so the first pair starting with the
++  // player's placement is its best follow-up.
++  std::string playerExplanation;
++  if (explain) {
++    playerExplanation = playerMove.evalExplanation;
++    if (hasNb) {
++      for (auto const& possibility : sortedListD2) {
++        if (lockLocationEquals(possibility.firstPlacement, playerMove.firstPlacement)) {
++          playerExplanation = possibility.evalExplanation;
++          break;
++        }
++      }
++    }
++  }
++
++  return formatRateMove(playerValNoAdj, bestValNoAdj, playerValAfterAdj, bestValAfterAdj, hasNb, playerExplanation);
+ }
+ 
+ /**
+@@ -370,7 +394,11 @@ std::string rateMove(GameState gameState, const Piece *firstPiece, const Piece *
+ std::string getTopMoveList(GameState gameState, const Piece *firstPiece, const Piece *secondPiece, int keepTopN, int playoutCount, int playoutLength, const EvalContext *evalContext, const PieceRangeContext pieceRangeContextLookup[3], bool generateExplanation){
+   // Keep a running list of the top X possibilities as the move search is happening.
+   // Keep twice as many as we'll eventually need, since some duplicates may be removed before playouts start
+-  int numSorted = keepTopN * 2;
++  // Local patch (Analysis top-5): distinct-placements requests fully sort the
++  // pair list instead (rateMove already full-sorts the same list on every
++  // call), because filling keepTopN DISTINCT first placements can require
++  // digging arbitrarily far past the top keepTopN * 2 pairs.
++  int numSorted = REQUEST_DISTINCT_PLACEMENTS ? 999999 : keepTopN * 2;
+   printf("SecondPiece %p %d\n", secondPiece, secondPiece == NULL);
+ 
+   // Get the list of evaluated possibilities
+@@ -395,12 +423,19 @@ std::string getTopMoveList(GameState gameState, const Piece *firstPiece, const P
+ 
+   // Perform playouts on the promising possibilities
+   int numAdded = 0;
++  unordered_map<string, int> firstPlacementsKept;
+   for (Possibility const& possibility : initiallySortedList) {
+     if (numAdded >= keepTopN){
+       break;
+     }
+     // printf("Doing playout for: %s %s\n", encodeLockPosition(possibility.firstPlacement).c_str(), encodeLockPosition(possibility.secondPlacement).c_str());
+     string lockPosEncoded = encodeLockPosition(possibility.firstPlacement);
++    // Local patch (Analysis top-5): keep only the best pair per distinct first
++    // placement. Marked on ADD (below), so a first placement whose best pair
++    // had no legal playouts still gets a chance through its next-best pair.
++    if (REQUEST_DISTINCT_PLACEMENTS && firstPlacementsKept[lockPosEncoded]) {
++      continue;
++    }
+     vector<PlayoutData> playoutDataList = {};
+     float overallScore = possibility.immediateReward 
+           + getPlayoutScore(possibility.resultingState, playoutCount, playoutLength, pieceRangeContextLookup, lastSeenPiece->index, &playoutDataList);
+@@ -427,6 +462,7 @@ std::string getTopMoveList(GameState gameState, const Piece *firstPiece, const P
+       /* evalExplanation */ generateExplanation ? possibility.evalExplanation : std::string(""),
+     };
+     insertIntoList(newMoveData, sortedList);
++    firstPlacementsKept[lockPosEncoded] = 1;
+     numAdded++;
+   }
+ 
+@@ -555,14 +591,34 @@ std::string getLockValueLookupDas(GameState gameState, const Piece *firstPiece,
+   );
+ 
+   // Replace the raw value maps with maps of the penalty relative to the best placement (as negative numbers)
++  // Local patch (nes-tetris-trainer, 2026-10-14): each delayed search keeps only its own top
++  // placements, so a first placement can be missing from it. Stock .at() threw there and killed
++  // the worker. A missing placement fell out of contention under the delay, so it takes that
++  // map's worst kept value as its delayed value; and only keys of the full-charge map are emitted,
++  // so no raw value is ever read back as a penalty.
++  auto worstOf = [](const unordered_map<string, float> &m) {
++    float worst = 0;
++    bool first = true;
++    for (const auto &p : m) {
++      if (first || p.second < worst) worst = p.second;
++      first = false;
++    }
++    return worst;
++  };
++  const float worstPartial = worstOf(shallowMapPartialCharge);
++  const float worstMin = worstOf(shallowMapMinCharge);
++  unordered_map<string, float> penaltyPartialMap;
++  unordered_map<string, float> penaltyMinMap;
+   for (const auto& pair : shallowMapFullCharge) {
+     string key = pair.first;
+     float value = pair.second;
+-    float penaltyPartial = shallowMapPartialCharge.at(key) - value;
+-    float penaltyMin = shallowMapMinCharge.at(key) - value;
+-    shallowMapPartialCharge[key] = penaltyPartial;
+-    shallowMapMinCharge[key] = penaltyMin;
++    auto partial = shallowMapPartialCharge.find(key);
++    auto minimum = shallowMapMinCharge.find(key);
++    penaltyPartialMap[key] = std::min(0.0f, (partial != shallowMapPartialCharge.end() ? partial->second : worstPartial) - value);
++    penaltyMinMap[key] = std::min(0.0f, (minimum != shallowMapMinCharge.end() ? minimum->second : worstMin) - value);
+   }
++  shallowMapPartialCharge = penaltyPartialMap;
++  shallowMapMinCharge = penaltyMinMap;
+ 
+ 
+   // Then, do one deep search to see what the actual best move is, irrespective of DAS
+diff --git a/src/cpp_modules/src/main.cpp b/src/cpp_modules/src/main.cpp
+index 20259c2..34f5b0f 100644
+--- a/src/cpp_modules/src/main.cpp
++++ b/src/cpp_modules/src/main.cpp
+@@ -36,6 +36,12 @@ std::string string_format( const std::string& format, Args ... args )
+ }
+ 
+ std::string mainProcess(char const *inputStr, RequestType requestType) {
++  // Local patches (nes-tetris-trainer): every dial is strictly per-request.
++  REQUEST_TETRIS_GREED = 0;
++  REQUEST_DAS_SAFETY = 0;
++  REQUEST_WELL_COLUMN = -2;
++  REQUEST_DISTINCT_PLACEMENTS = 0;
++  REQUEST_EXPLAIN_RATING = 0;
+   maybePrint("Input string %s, requestType %d\n", inputStr, requestType);
+ 
+   // Init empty data structures
+@@ -104,6 +110,31 @@ std::string mainProcess(char const *inputStr, RequestType requestType) {
+       break;
+     case 7:
+       pruningBreadth = argAsInt;
++      break;
++    case 8:
++      // Local patch (#106): optional request-scoped tetris greed.
++      REQUEST_TETRIS_GREED = argAsInt;
++      break;
++    case 9:
++    case 10:
++      // Reserved: retired probe dials, ignored so later fields keep their slots.
++      break;
++    case 11:
++      // Local patch (#158): optional DAS-safety percent multiplier.
++      REQUEST_DAS_SAFETY = argAsInt;
++      break;
++    case 12:
++      // Local patch (#158): optional well-column override (-1 = no well).
++      REQUEST_WELL_COLUMN = argAsInt >= -1 && argAsInt <= 9 ? argAsInt : -2;
++      break;
++    case 13:
++      // Local patch (Analysis top-5): distinct first placements in getTopMoves.
++      REQUEST_DISTINCT_PLACEMENTS = argAsInt;
++      break;
++    case 14:
++      // Local patch (Analysis "why"): factor breakdown of the rated move.
++      REQUEST_EXPLAIN_RATING = argAsInt;
++      break;
+     default:
+       break;
+     }
+diff --git a/src/cpp_modules/src/module.cpp b/src/cpp_modules/src/module.cpp
+index 6d4712c..50eef68 100644
+--- a/src/cpp_modules/src/module.cpp
++++ b/src/cpp_modules/src/module.cpp
+@@ -25,10 +25,9 @@ NAN_METHOD(GetLockValueLookup) {
+   if (maybeStr.ToLocal(&inputStrNan) == false) {
+     Nan::ThrowError("Error converting first argument to string");
+   }
+-  char const * inputStr = *Nan::Utf8String(inputStrNan);
+-
++  Nan::Utf8String inputStrUtf8(inputStrNan);
++  char const * inputStr = *inputStrUtf8;
+   std::string result = mainProcess(inputStr, GET_LOCK_VALUE_LOOKUP);
+-
+   info.GetReturnValue().Set(Nan::New<String>(result.c_str()).ToLocalChecked());
+ }
+ 
+@@ -39,10 +38,9 @@ NAN_METHOD(GetMove) {
+   if (maybeStr.ToLocal(&inputStrNan) == false) {
+     Nan::ThrowError("Error converting first argument to string");
+   }
+-  char const * inputStr = *Nan::Utf8String(inputStrNan);
+-
++  Nan::Utf8String inputStrUtf8(inputStrNan);
++  char const * inputStr = *inputStrUtf8;
+   std::string result = mainProcess(inputStr, GET_MOVE);
+-
+   info.GetReturnValue().Set(Nan::New<String>(result.c_str()).ToLocalChecked());
+ }
+ 
+@@ -67,10 +65,9 @@ NAN_METHOD(GetTopMoves) {
+   if (maybeStr.ToLocal(&inputStrNan) == false) {
+     Nan::ThrowError("Error converting first argument to string");
+   }
+-  char const * inputStr = *Nan::Utf8String(inputStrNan);
+-
++  Nan::Utf8String inputStrUtf8(inputStrNan);
++  char const * inputStr = *inputStrUtf8;
+   std::string result = mainProcess(inputStr, GET_TOP_MOVES);
+-
+   info.GetReturnValue().Set(Nan::New<String>(result.c_str()).ToLocalChecked());
+ }
+ 
+@@ -81,10 +78,9 @@ NAN_METHOD(GetTopMovesHybrid) {
+   if (maybeStr.ToLocal(&inputStrNan) == false) {
+     Nan::ThrowError("Error converting first argument to string");
+   }
+-  char const * inputStr = *Nan::Utf8String(inputStrNan);
+-
++  Nan::Utf8String inputStrUtf8(inputStrNan);
++  char const * inputStr = *inputStrUtf8;
+   std::string result = mainProcess(inputStr, GET_TOP_MOVES_HYBRID);
+-
+   info.GetReturnValue().Set(Nan::New<String>(result.c_str()).ToLocalChecked());
+ }
+ 
+@@ -95,10 +91,9 @@ NAN_METHOD(RateMove) {
+   if (maybeStr.ToLocal(&inputStrNan) == false) {
+     Nan::ThrowError("Error converting first argument to string");
+   }
+-  char const * inputStr = *Nan::Utf8String(inputStrNan);
+-
++  Nan::Utf8String inputStrUtf8(inputStrNan);
++  char const * inputStr = *inputStrUtf8;
+   std::string result = mainProcess(inputStr, RATE_MOVE);
+-
+   info.GetReturnValue().Set(Nan::New<String>(result.c_str()).ToLocalChecked());
+ }
+ 
+diff --git a/src/cpp_modules/src/params.hpp b/src/cpp_modules/src/params.hpp
+index 2d2ffe7..24d47e3 100644
+--- a/src/cpp_modules/src/params.hpp
++++ b/src/cpp_modules/src/params.hpp
+@@ -159,21 +159,46 @@ const FastEvalWeights LINEOUT_WEIGHTS = {
+   MAIN_WEIGHTS.unableToBurnCoef
+ };
+ 
++// Local patch (nes-tetris-trainer #158): adjust a selected profile for a 10Hz
++// DAS pilot. The factor scales the penalties that keep a board low, flat, and
++// reachable, and discounts burns by the same factor (a DAS player burns
++// freely). Default-off: 0 or 100 returns the profile unchanged.
++static FastEvalWeights adjustForDasSafety(FastEvalWeights weights) {
++  if (REQUEST_DAS_SAFETY <= 0 || REQUEST_DAS_SAFETY == 100) {
++    return weights;
++  }
++  float f = REQUEST_DAS_SAFETY / 100.0f;
++  weights.avgHeightCoef *= f;
++  weights.inaccessibleLeftCoef *= f;
++  weights.inaccessibleRightCoef *= f;
++  weights.extremeGapCoef *= f;
++  weights.burnCoef /= f;
++  return weights;
++}
++
+ FastEvalWeights getWeights(AiMode mode, bool useTestWeights){
+   if (SHOULD_PLAY_PERFECT){
+     return PLAY_PERFECT_WEIGHTS;
+   }
+   switch (mode) {
+     case DIG:
+-      return DIG_WEIGHTS;
+-    case NEAR_KILLSCREEN:
+-      return NEAR_KILLSCREEN_WEIGHTS;
++      return adjustForDasSafety(DIG_WEIGHTS);
++    case NEAR_KILLSCREEN: {
++      // Local patch (nes-tetris-trainer #106): request-scoped greed swaps in
++      // its own tetrisCoef.
++      if (REQUEST_TETRIS_GREED > 0) {
++        FastEvalWeights greedy = NEAR_KILLSCREEN_WEIGHTS;
++        greedy.tetrisCoef = (float)REQUEST_TETRIS_GREED;
++        return adjustForDasSafety(greedy);
++      }
++      return adjustForDasSafety(NEAR_KILLSCREEN_WEIGHTS);
++    }
+     case DIRTY_NEAR_KILLSCREEN:
+-      return DIRTY_NEAR_KILLSCREEN_WEIGHTS;
++      return adjustForDasSafety(DIRTY_NEAR_KILLSCREEN_WEIGHTS);
+     case LINEOUT:
+       return LINEOUT_WEIGHTS;
+     case STANDARD:
+-      return useTestWeights ? TEST_WEIGHTS : MAIN_WEIGHTS;
++      return adjustForDasSafety(useTestWeights ? TEST_WEIGHTS : MAIN_WEIGHTS);
+     default:
+       printf("Unknown AI Mode");
+       return {};
+diff --git a/src/server/request_handler.ts b/src/server/request_handler.ts
+index da3d27c..e2ea133 100644
+--- a/src/server/request_handler.ts
++++ b/src/server/request_handler.ts
+@@ -1,4 +1,6 @@
+ import { getPossibleMoves, getSearchStateAfter } from "./move_search";
++import { getBoardAndLinesClearedAfterPlacement } from "./board_helper";
++import { PIECE_LOOKUP } from "../../docs/tetrominoes";
+ import { PreComputeManager } from "./precompute";
+ import {
+   getCppEncodedInputString,
+@@ -182,6 +184,37 @@ export class RequestHandler {
+       }
+     }
+ 
++    // Local patch (nes-tetris-trainer, 2026-07-31): the C++ search and this
++    // JS move generator are two separate reachability models, and the C++
++    // side knows moves this one does not. When the C++ pick has no JS twin,
++    // the placement is still legal, so build the possibility from the C++
++    // answer instead of failing the request (the ghost pilot would otherwise
++    // lose the whole game to one unmatched placement).
++    if (!bestMove && xOffset <= 999999 && rotation !== undefined && yOffset !== undefined) {
++      const pieceArray = PIECE_LOOKUP[searchState.currentPieceId][0][rotation];
++      if (pieceArray) {
++        const x = 3 + xOffset;
++        const y = (searchState.currentPieceId === "I" ? -2 : -1) + yOffset;
++        const [boardAfter, numLinesCleared] = getBoardAndLinesClearedAfterPlacement(
++          searchState.board,
++          pieceArray,
++          x,
++          y
++        );
++        if (boardAfter) {
++          const synthesized: any = {
++            placement: [rotation, xOffset, yOffset],
++            inputSequence: "none",
++            boardAfter,
++            numLinesCleared,
++          };
++          synthesized.searchStateAfterMove = getSearchStateAfter(searchState, synthesized);
++          synthesized.totalValue = -1;
++          bestMove = synthesized;
++        }
++      }
++    }
++
+     console.timeEnd("GetMove");
+     if (!bestMove) {
+       if (xOffset > 999999) {
+diff --git a/src/server/request_parser.ts b/src/server/request_parser.ts
+index d385baf..bdbaa19 100644
+--- a/src/server/request_parser.ts
++++ b/src/server/request_parser.ts
+@@ -25,6 +25,9 @@ export function parseUrlArguments(
+     playoutLength: 2,
+     pruningBreadth: 20,
+     dasCharge: -1,
++    tetrisGreed: 0, // Local patch (nes-tetris-trainer #106): 0 = stock behavior
++    dasSafety: 0, // Local patch (nes-tetris-trainer #158): 0 = stock weights
++    wellColumn: -2, // Local patch (nes-tetris-trainer #158): -2 = stock well column, -1 = no well
+   };
+ 
+   // Query for non-default values
+@@ -152,6 +155,21 @@ export function parseUrlArguments(
+       case "dasCharge":
+         result.dasCharge = parseInt(value);
+         break;
++
++      case "tetrisGreed":
++        // Local patch (nes-tetris-trainer #106): request-scoped pre-killscreen tetris greed.
++        result.tetrisGreed = parseInt(value);
++        break;
++
++      case "dasSafety":
++        // Local patch (nes-tetris-trainer #158): DAS-safety percent multiplier.
++        result.dasSafety = parseInt(value);
++        break;
++
++      case "wellColumn":
++        // Local patch (nes-tetris-trainer #158): well-column override (center-well switch).
++        result.wellColumn = parseInt(value);
++        break;
+     }
+   }
+ 
+@@ -195,5 +213,5 @@ export function getCppEncodedInputString(
+   // If DAS, tell the CPP backend we're a 10-12 Hz tapper 
+   const effInputFrameTimeline = useDAS ? getDasEquivalentInputTimeline(urlArgs.inputFrameTimeline) : urlArgs.inputFrameTimeline;
+   // Includes the final | character at the end due to how the string is parsed (cpp doesn't have an easy split method rip)
+-  return `${boardStr}|${searchState.level}|${searchState.lines}|${curPieceIndex}|${nextPieceIndex}|${effInputFrameTimeline}|${urlArgs.playoutCount}|${urlArgs.playoutLength}|${urlArgs.pruningBreadth}|`;
++  return `${boardStr}|${searchState.level}|${searchState.lines}|${curPieceIndex}|${nextPieceIndex}|${effInputFrameTimeline}|${urlArgs.playoutCount}|${urlArgs.playoutLength}|${urlArgs.pruningBreadth}|${urlArgs.tetrisGreed || 0}|0|0|${urlArgs.dasSafety || 0}|${urlArgs.wellColumn === undefined || urlArgs.wellColumn === null ? -2 : urlArgs.wellColumn}|`;
+ }
+diff --git a/src/server/types.ts b/src/server/types.ts
+index 5e8a73e..7e634d8 100644
+--- a/src/server/types.ts
++++ b/src/server/types.ts
+@@ -35,6 +35,9 @@ export interface UrlArguments {
+   playoutCount: number; // Only used in C++ queries
+   playoutLength: number; // Only used in C++ queries
+   pruningBreadth: number; // Only used in C++ queries
++  tetrisGreed?: number; // Local patch (nes-tetris-trainer #106): request-scoped pre-killscreen tetris greed
++  dasSafety?: number; // Local patch (nes-tetris-trainer #158): DAS-safety percent multiplier
++  wellColumn?: number; // Local patch (nes-tetris-trainer #158): well-column override (center-well switch)
+   useDAS?: boolean;
+   dasCharge?: number;
+ }
