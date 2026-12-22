@@ -12,6 +12,7 @@ import { ALL_PUZZLE_TAGS } from '@trainer/core';
 import type { Database } from './database.js';
 import { asTags, createPuzzleAccess } from './puzzle-access.js';
 import type { PuzzleRow } from './row-types.js';
+import type { NewPuzzle } from './types.js';
 
 describe('asTags (row-boundary tag validation)', () => {
   it('keeps known tags and drops unknown ones, preserving order', () => {
@@ -107,5 +108,25 @@ describe('getMatchmadePuzzle (one-row RPC boundary)', () => {
         },
       },
     ]);
+  });
+});
+
+describe('insertPuzzles', () => {
+  it('adds a puzzle turned off when asked, and leaves it to the database otherwise', async () => {
+    const sent: Record<string, unknown>[] = [];
+    const client = fromPartial<SupabaseClient<Database>>({
+      from: () => ({
+        insert: (rows: Record<string, unknown>[]) => {
+          sent.push(...rows);
+          return { select: async () => ({ data: [], error: null }) };
+        },
+      }),
+    });
+    const puzzle = fromPartial<NewPuzzle>({ board: '0'.repeat(200), piece1: 'T', piece2: 'L' });
+
+    await createPuzzleAccess(client).insertPuzzles([{ ...puzzle, active: false }, puzzle]);
+
+    expect(sent[0].active).toBe(false);
+    expect(sent[1]).not.toHaveProperty('active');
   });
 });

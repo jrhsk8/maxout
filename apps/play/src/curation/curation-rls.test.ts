@@ -52,6 +52,7 @@ describe.skipIf(!rlsConfigured)('Admin = email-allowlisted curator RLS (live Sup
     { timeout: 30000 },
     async () => {
       const { email, userId, client } = await makeUser(true);
+      let puzzleId: string | undefined;
       try {
         const db = createDataAccess(client);
         expect(await db.isAdmin()).toBe(true);
@@ -59,6 +60,7 @@ describe.skipIf(!rlsConfigured)('Admin = email-allowlisted curator RLS (live Sup
         const puzzle = await aPuzzle(admin);
         expect(puzzle).toBeDefined();
 
+        puzzleId = puzzle!.id;
         await db.flagPuzzle({ puzzleId: puzzle!.id, userId, comment: 'admin test flag' });
         await db.cullPuzzle({ puzzleId: puzzle!.id, userId });
         const { data: after } = await admin
@@ -67,10 +69,9 @@ describe.skipIf(!rlsConfigured)('Admin = email-allowlisted curator RLS (live Sup
           .eq('id', puzzle!.id)
           .single();
         expect((after as { active: boolean }).active).toBe(false);
-
-        // Restore the bank (service role): never leave a real puzzle culled.
-        await admin.from('puzzles').update({ active: true }).eq('id', puzzle!.id);
       } finally {
+        // This is a real puzzle, so it always gets turned back on.
+        if (puzzleId) await admin.from('puzzles').update({ active: true }).eq('id', puzzleId);
         await cleanup(email, userId);
       }
     },

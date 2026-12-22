@@ -10,6 +10,7 @@ import { boardMetrics, emptyBoard, encodeBoard, type Line } from '@trainer/core'
 import { createDataAccess, createSupabaseClient, SEED_RATING } from './data-access.js';
 import { maybeSupabaseCreds } from './env.js';
 import { paginateAll } from './pagination.js';
+import type { NewPuzzle, Puzzle } from './types.js';
 
 const creds = maybeSupabaseCreds('service');
 const configured = Boolean(creds);
@@ -36,6 +37,26 @@ const sampleLine: Line = [
   { rotation: 0, col: 0 },
   { rotation: 1, col: 3 },
 ];
+
+/** Players only get puzzles that are turned on, so these never are. */
+async function addTestPuzzle(puzzle: Partial<NewPuzzle> = {}): Promise<Puzzle> {
+  const inserted = await db!.insertPuzzle({
+    board: encodeBoard(emptyBoard()),
+    piece1: 'T',
+    piece2: 'L',
+    optimalLine: sampleLine,
+    optimalMetrics: boardMetrics(emptyBoard()),
+    colors: '0'.repeat(200),
+    combos: {
+      entries: [{ rot1: 0, col1: 0, rot2: 1, col2: 3, score: 100, boardKey: '0'.repeat(200) }],
+      total: 1,
+    },
+    ...puzzle,
+    active: false,
+  });
+  createdPuzzleIds.push(inserted.id);
+  return inserted;
+}
 
 /** So each one gets a later time. */
 const tick = () => new Promise((resolve) => setTimeout(resolve, 15));
@@ -83,19 +104,14 @@ describe.skipIf(!configured)('DataAccess (live Supabase)', () => {
       ],
       total: 17,
     };
-    const inserted = await db!.insertPuzzle({
+    const inserted = await addTestPuzzle({
       board,
-      piece1: 'T',
-      piece2: 'L',
-      optimalLine: sampleLine,
-      optimalMetrics: boardMetrics(emptyBoard()),
       colors,
       combos,
       tags: ['tetris-ready', 'tuck', 'avoid-s-dependency'],
       acceptCount: 4,
       margin: 12.5,
     });
-    createdPuzzleIds.push(inserted.id);
 
     expect(inserted.glicko.rating).toBe(SEED_RATING);
 
@@ -113,14 +129,7 @@ describe.skipIf(!configured)('DataAccess (live Supabase)', () => {
   });
 
   it('auto-assigns a stable number to new puzzles and fetches by it', async () => {
-    const inserted = await db!.insertPuzzle({
-      board: encodeBoard(emptyBoard()),
-      piece1: 'S',
-      piece2: 'Z',
-      optimalLine: sampleLine,
-      optimalMetrics: boardMetrics(emptyBoard()),
-    });
-    createdPuzzleIds.push(inserted.id);
+    const inserted = await addTestPuzzle({ piece1: 'S', piece2: 'Z' });
 
     // The numbering migration's sequence default assigns a fresh number on insert.
     expect(typeof inserted.number).toBe('number');
@@ -136,14 +145,7 @@ describe.skipIf(!configured)('DataAccess (live Supabase)', () => {
   });
 
   it('defaults the v2 difficulty columns to null for a puzzle without them', async () => {
-    const puzzle = await db!.insertPuzzle({
-      board: encodeBoard(emptyBoard()),
-      piece1: 'J',
-      piece2: 'T',
-      optimalLine: sampleLine,
-      optimalMetrics: boardMetrics(emptyBoard()),
-    });
-    createdPuzzleIds.push(puzzle.id);
+    const puzzle = await addTestPuzzle({ piece1: 'J', piece2: 'T' });
 
     const fetched = await db!.getPuzzle(puzzle.id);
     expect(fetched!.acceptCount).toBeNull();
@@ -156,34 +158,23 @@ describe.skipIf(!configured)('DataAccess (live Supabase)', () => {
     expect(await db!.countPuzzles()).toBeGreaterThan(0);
   });
 
-  it('fetches puzzles by tag overlap: any selected tag matches', async () => {
-    const base = {
-      board: encodeBoard(emptyBoard()),
-      piece1: 'T' as const,
-      piece2: 'L' as const,
-      optimalLine: sampleLine,
-      optimalMetrics: boardMetrics(emptyBoard()),
-    };
-    const onlyBurn = await db!.insertPuzzle({ ...base, tags: ['burn'] });
-    const onlySpin = await db!.insertPuzzle({ ...base, tags: ['spin'] });
-    const neither = await db!.insertPuzzle({ ...base, tags: ['dig'] });
-    createdPuzzleIds.push(onlyBurn.id, onlySpin.id, neither.id);
+  it('picks a live puzzle with any of the tags, and skips the ones it was told to', async () => {
+    const off = await addTestPuzzle({ tags: ['burn'] });
+    const tags = ['burn', 'spin'] as const;
 
     for (const r of [0, 0.5, 0.99]) {
-      const picked = await db!.pickPuzzleByTags(['burn', 'spin'], { random: () => r });
-      expect(picked).not.toBeNull();
-      expect(picked!.id).not.toBe(neither.id);
+      const picked = await db!.pickPuzzleByTags(tags, { random: () => r });
+      expect(picked!.tags.some((tag) => tag === 'burn' || tag === 'spin')).toBe(true);
+      expect(picked!.id).not.toBe(off.id);
+
+      const next = await db!.pickPuzzleByTags(tags, {
+        excludeIds: [picked!.id],
+        random: () => r,
+      });
+      expect(next!.id).not.toBe(picked!.id);
     }
 
     expect(await db!.pickPuzzleByTags([])).toBeNull();
-
-    for (const r of [0, 0.99]) {
-      const excluded = await db!.pickPuzzleByTags(['burn'], {
-        excludeIds: [onlyBurn.id],
-        random: () => r,
-      });
-      expect(excluded?.id).not.toBe(onlyBurn.id);
-    }
   });
 
   it('round-trips a user rating via upsert and read', async () => {
@@ -208,14 +199,7 @@ describe.skipIf(!configured)('DataAccess (live Supabase)', () => {
   });
 
   it('records an attempt against a puzzle and reads it back', async () => {
-    const puzzle = await db!.insertPuzzle({
-      board: encodeBoard(emptyBoard()),
-      piece1: 'S',
-      piece2: 'Z',
-      optimalLine: sampleLine,
-      optimalMetrics: boardMetrics(emptyBoard()),
-    });
-    createdPuzzleIds.push(puzzle.id);
+    const puzzle = await addTestPuzzle({ piece1: 'S', piece2: 'Z' });
 
     const userId = crypto.randomUUID();
     const attempt = await db!.insertAttempt({
@@ -235,15 +219,7 @@ describe.skipIf(!configured)('DataAccess (live Supabase)', () => {
   });
 
   it('reads attempt history joined with the puzzle difficulty', async () => {
-    const puzzle = await db!.insertPuzzle({
-      board: encodeBoard(emptyBoard()),
-      piece1: 'I',
-      piece2: 'O',
-      optimalLine: sampleLine,
-      optimalMetrics: boardMetrics(emptyBoard()),
-      glicko: { rating: 1623 },
-    });
-    createdPuzzleIds.push(puzzle.id);
+    const puzzle = await addTestPuzzle({ piece1: 'I', piece2: 'O', glicko: { rating: 1623 } });
 
     const userId = crypto.randomUUID();
     await db!.insertAttempt({ userId, puzzleId: puzzle.id, userLine: sampleLine, solved: false });
@@ -256,14 +232,7 @@ describe.skipIf(!configured)('DataAccess (live Supabase)', () => {
   });
 
   it('upserts a 1-5 star rating (one row per user) and aggregates community stats', async () => {
-    const puzzle = await db!.insertPuzzle({
-      board: encodeBoard(emptyBoard()),
-      piece1: 'O',
-      piece2: 'I',
-      optimalLine: sampleLine,
-      optimalMetrics: boardMetrics(emptyBoard()),
-    });
-    createdPuzzleIds.push(puzzle.id);
+    const puzzle = await addTestPuzzle({ piece1: 'O', piece2: 'I' });
 
     const userA = crypto.randomUUID();
     const userB = crypto.randomUUID();
@@ -289,14 +258,7 @@ describe.skipIf(!configured)('DataAccess (live Supabase)', () => {
       ['T', 'L'],
       ['J', 'S'],
     ] as const) {
-      const puzzle = await db!.insertPuzzle({
-        board: encodeBoard(emptyBoard()),
-        piece1: p1,
-        piece2: p2,
-        optimalLine: sampleLine,
-        optimalMetrics: boardMetrics(emptyBoard()),
-      });
-      createdPuzzleIds.push(puzzle.id);
+      const puzzle = await addTestPuzzle({ piece1: p1, piece2: p2 });
       made.push(puzzle);
     }
     const [p1, p2] = made;
@@ -314,14 +276,7 @@ describe.skipIf(!configured)('DataAccess (live Supabase)', () => {
   });
 
   it('counts live community solve stats for a puzzle', async () => {
-    const puzzle = await db!.insertPuzzle({
-      board: encodeBoard(emptyBoard()),
-      piece1: 'L',
-      piece2: 'J',
-      optimalLine: sampleLine,
-      optimalMetrics: boardMetrics(emptyBoard()),
-    });
-    createdPuzzleIds.push(puzzle.id);
+    const puzzle = await addTestPuzzle({ piece1: 'L', piece2: 'J' });
 
     // No attempts yet: 0 of 0.
     expect(await db!.getPuzzleSolveStats(puzzle.id)).toEqual({ total: 0, solved: 0 });
@@ -346,14 +301,7 @@ describe.skipIf(!configured)('DataAccess (live Supabase)', () => {
       ['J', 'S'],
       ['Z', 'O'],
     ] as const) {
-      const puzzle = await db!.insertPuzzle({
-        board: encodeBoard(emptyBoard()),
-        piece1: p1,
-        piece2: p2,
-        optimalLine: sampleLine,
-        optimalMetrics: boardMetrics(emptyBoard()),
-      });
-      createdPuzzleIds.push(puzzle.id);
+      const puzzle = await addTestPuzzle({ piece1: p1, piece2: p2 });
       made.push(puzzle);
     }
     const [p1, p2, p3] = made;
@@ -398,33 +346,21 @@ describe.skipIf(!configured)('DataAccess (live Supabase)', () => {
   });
 
   it('scans puzzles by requested columns and bulk-updates/soft-deletes by id', async () => {
-    const base = {
-      board: encodeBoard(emptyBoard()),
-      piece1: 'T' as const,
-      piece2: 'L' as const,
-      optimalLine: sampleLine,
-      optimalMetrics: boardMetrics(emptyBoard()),
-    };
-    const a = await db!.insertPuzzle({ ...base, tags: ['burn'] });
-    const b = await db!.insertPuzzle({ ...base, tags: ['dig'] });
-    createdPuzzleIds.push(a.id, b.id);
+    const a = await addTestPuzzle({ tags: ['burn'] });
+    const b = await addTestPuzzle({ tags: ['dig'] });
 
     const scanned = await db!.scanPuzzles(['id', 'tags']);
     const byId = new Map(scanned.map((r) => [r.id, r]));
     expect(byId.get(a.id)?.tags).toEqual(['burn']);
     expect(byId.get(b.id)?.tags).toEqual(['dig']);
 
-    const activeOnly = await db!.scanPuzzles(['id'], { active: true });
-    expect(activeOnly.some((r) => r.id === a.id)).toBe(true);
+    const live = await db!.scanPuzzles(['id'], { active: true });
+    expect(live.length).toBeGreaterThan(0);
+    expect(live.some((r) => r.id === a.id || r.id === b.id)).toBe(false);
+    const off = await db!.scanPuzzles(['id'], { active: false });
+    expect(off.filter((r) => r.id === a.id || r.id === b.id)).toHaveLength(2);
 
-    const updatedCount = await db!.bulkSetPuzzlesActive([a.id, b.id], false);
-    expect(updatedCount).toBe(2);
-    const stillActive = await db!.scanPuzzles(['id'], { active: true });
-    expect(stillActive.some((r) => r.id === a.id || r.id === b.id)).toBe(false);
-
-    await db!.bulkSetPuzzlesActive([a.id, b.id], true);
-    const restored = await db!.scanPuzzles(['id', 'active'], { active: true });
-    expect(restored.some((r) => r.id === a.id)).toBe(true);
+    expect(await db!.bulkSetPuzzlesActive([a.id, b.id], false)).toBe(2);
 
     const patched = await db!.bulkUpdatePuzzles([a.id], { tags: ['burn', 'dig'] });
     expect(patched).toBe(1);
@@ -433,16 +369,8 @@ describe.skipIf(!configured)('DataAccess (live Supabase)', () => {
   });
 
   it('applies per-row patches, reads full rows by id/number, and bulk-deletes', async () => {
-    const base = {
-      board: encodeBoard(emptyBoard()),
-      piece1: 'S' as const,
-      piece2: 'O' as const,
-      optimalLine: sampleLine,
-      optimalMetrics: boardMetrics(emptyBoard()),
-    };
-    const a = await db!.insertPuzzle({ ...base, tags: ['burn'] });
-    const b = await db!.insertPuzzle({ ...base, tags: ['dig'] });
-    createdPuzzleIds.push(a.id, b.id);
+    const a = await addTestPuzzle({ tags: ['burn'] });
+    const b = await addTestPuzzle({ tags: ['dig'] });
 
     // applyPuzzlePatches: a different patch per row (the migration-script write loop), failures
     // collected rather than thrown.

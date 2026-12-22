@@ -1,6 +1,6 @@
 /**
- * Checks live auth and RLS: a real signed-in user can persist and read back only their own
- * rating and attempts.
+ * Signs in real test users and checks what a player can see and change: ratings, attempts and solo
+ * games.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -38,21 +38,17 @@ async function makeSignedInUser(): Promise<{ client: SupabaseClient; userId: str
 }
 
 describe.skipIf(!rlsConfigured)('Auth + RLS (live Supabase)', () => {
-  it('lets a signed-in user persist and read back their own rating', async () => {
+  it('shows a player their own rating but never lets them set it', async () => {
     const { client, userId } = await makeSignedInUser();
     const db = createDataAccess(client);
+    const cheat = { userId, rating: 2999, deviation: 50, volatility: 0.06 };
 
-    const written = await db.upsertUserRating({
-      userId,
-      rating: 1575,
-      deviation: 180,
-      volatility: 0.055,
-    });
-    expect(written.rating).toBe(1575);
+    await expect(db.upsertUserRating(cheat)).rejects.toThrow(/row-level security/);
+    expect(await db.getUserRating(userId)).toBeNull();
 
-    const read = await db.getUserRating(userId);
-    expect(read?.rating).toBe(1575);
-    expect(read?.deviation).toBe(180);
+    await createDataAccess(admin!).upsertUserRating({ ...cheat, rating: 1575 });
+    await expect(db.upsertUserRating(cheat)).rejects.toThrow(/row-level security/);
+    expect((await db.getUserRating(userId))?.rating).toBe(1575);
   });
 
   it("hides another user's rating row under RLS", async () => {
@@ -67,29 +63,35 @@ describe.skipIf(!rlsConfigured)('Auth + RLS (live Supabase)', () => {
     // A's own row (none written) is also null, but B's 1999 must never leak.
   });
 
-  it('records an attempt the user owns and can read it back', async () => {
+  it('saves practice attempts, but not a rated one the player wrote themselves', async () => {
     const { client, userId } = await makeSignedInUser();
+    const other = await makeSignedInUser();
     const db = createDataAccess(client);
-    const puzzle = await client.from('puzzles').select('id, number').limit(1).maybeSingle();
+    const puzzle = await client.from('puzzles').select('id').limit(1).single();
     expect(puzzle.error).toBeNull();
-    if (!puzzle.data) return;
-
-    const inserted = await db.insertAttempt({
+    const attempt = {
       userId,
-      puzzleId: puzzle.data.id,
+      puzzleId: puzzle.data!.id as string,
       userLine: [{ rotation: 0, col: 0 }],
       solved: true,
-      ratingAfter: 1575,
-    });
-    expect(inserted.solved).toBe(true);
+    };
+
+    await expect(db.insertAttempt({ ...attempt, rated: true })).rejects.toThrow(
+      /row-level security/,
+    );
+    await expect(
+      db.insertAttempt({ ...attempt, userId: other.userId, rated: false }),
+    ).rejects.toThrow(/row-level security/);
+    await db.insertAttempt({ ...attempt, rated: false });
 
     const mine = await db.getUserAttempts(userId);
     expect(mine).toHaveLength(1);
     expect(mine[0].solved).toBe(true);
-    expect(mine[0].puzzleId).toBe(puzzle.data.id);
+    expect(mine[0].puzzleId).toBe(attempt.puzzleId);
+    expect(await createDataAccess(other.client).getUserAttempts(userId)).toHaveLength(0);
   });
 
-  it('logs a solo game the user owns, hides it from others, and derives the PB', async () => {
+  it('logs a solo game anyone can see but only its player can add or delete', async () => {
     const a = await makeSignedInUser();
     const b = await makeSignedInUser();
     const db = createDataAccess(a.client);
@@ -110,8 +112,10 @@ describe.skipIf(!rlsConfigured)('Auth + RLS (live Supabase)', () => {
     expect(await db.getPersonalBest(a.userId)).toBe(654321);
 
     const otherDb = createDataAccess(b.client);
-    expect(await otherDb.getUserSoloGames(a.userId)).toHaveLength(0);
-    // And cannot forge a row under A's uid: RLS rejects the insert.
+    expect(await otherDb.getUserSoloGames(a.userId)).toHaveLength(1);
+    // A blocked delete says it worked and changes nothing.
+    await otherDb.deleteSoloGames(a.userId, [mine[0].id]);
+    expect(await db.getUserSoloGames(a.userId)).toHaveLength(1);
     await expect(
       otherDb.insertSoloGame({
         userId: a.userId,
@@ -121,6 +125,6 @@ describe.skipIf(!rlsConfigured)('Auth + RLS (live Supabase)', () => {
         level: 18,
         seed: '00FF00',
       }),
-    ).rejects.toThrow();
+    ).rejects.toThrow(/row-level security/);
   });
 });

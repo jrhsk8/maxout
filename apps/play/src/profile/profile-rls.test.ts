@@ -38,14 +38,15 @@ describe.skipIf(!rlsConfigured)('Profile rank RLS (live Supabase)', () => {
     const strongDb = createDataAccess(strong.client);
     const weakDb = createDataAccess(weak.client);
 
-    // Each writes only their own rating row (own-row RLS).
-    await strongDb.upsertUserRating({
+    // Players can't set a rating, so the test does it for them.
+    const adminDb = createDataAccess(admin!);
+    await adminDb.upsertUserRating({
       userId: strong.userId,
       rating: 2400,
       deviation: 50,
       volatility: 0.06,
     });
-    await weakDb.upsertUserRating({
+    await adminDb.upsertUserRating({
       userId: weak.userId,
       rating: 900,
       deviation: 50,

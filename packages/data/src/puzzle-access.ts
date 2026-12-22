@@ -92,6 +92,7 @@ function newPuzzleToRow(puzzle: NewPuzzle): Record<string, unknown> {
   if (puzzle.markers !== undefined) row.markers = puzzle.markers;
   if (puzzle.acceptCount !== undefined) row.accept_count = puzzle.acceptCount;
   if (puzzle.margin !== undefined) row.margin = puzzle.margin;
+  if (puzzle.active !== undefined) row.active = puzzle.active;
   return row;
 }
 

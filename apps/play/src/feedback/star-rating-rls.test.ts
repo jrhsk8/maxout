@@ -14,29 +14,36 @@ const sampleLine: Line = [
 describe.skipIf(!rlsConfigured)('Star-rating RLS own-row (live Supabase)', () => {
   it('lets a user read/write only their own rating; community avg still aggregates', async () => {
     const admin = rlsAdminClient();
-    // A throwaway puzzle so the only star rows are the ones this test makes.
-    const adminDb = createDataAccess(admin);
-    const puzzle = await adminDb.insertPuzzle({
-      board: encodeBoard(emptyBoard()),
-      piece1: 'T',
-      piece2: 'L',
-      optimalLine: sampleLine,
-      optimalMetrics: boardMetrics(emptyBoard()),
-    });
+    // A throwaway puzzle so the only star rows are the ones this test makes. It's turned off, so
+    // nobody on the site can get it.
+    const { data: puzzle, error: puzzleErr } = await admin
+      .from('puzzles')
+      .insert({
+        board: encodeBoard(emptyBoard()),
+        piece1: 'T',
+        piece2: 'L',
+        optimal_line: sampleLine,
+        optimal_metrics: boardMetrics(emptyBoard()),
+        active: false,
+      })
+      .select('id')
+      .single();
+    if (puzzleErr) throw new Error(puzzleErr.message);
 
-    // A second user's rating, seeded past RLS through the service role.
-    const userB = crypto.randomUUID();
-    await admin
-      .from('puzzle_star_ratings')
-      .insert({ user_id: userB, puzzle_id: puzzle.id, stars: 2 });
-
+    let userA: string | undefined;
     const client = rlsAnonClient();
-    const { data: auth, error: authErr } = await client.auth.signInAnonymously();
-    expect(authErr).toBeNull();
-    const userA = auth.user!.id;
-    const db = createDataAccess(client);
-
     try {
+      // A second user's rating, seeded past RLS through the service role.
+      const userB = crypto.randomUUID();
+      await admin
+        .from('puzzle_star_ratings')
+        .insert({ user_id: userB, puzzle_id: puzzle.id, stars: 2 });
+
+      const { data: auth, error: authErr } = await client.auth.signInAnonymously();
+      expect(authErr).toBeNull();
+      userA = auth.user!.id;
+      const db = createDataAccess(client);
+
       await db.upsertStarRating(userA, puzzle.id, 4);
       expect(await db.getMyStarRating(userA, puzzle.id)).toBe(4);
 
@@ -55,7 +62,7 @@ describe.skipIf(!rlsConfigured)('Star-rating RLS own-row (live Supabase)', () =>
       expect(await db.getStarStats(puzzle.id)).toEqual({ avg: 3, count: 2 });
     } finally {
       await admin.from('puzzles').delete().eq('id', puzzle.id);
-      await admin.auth.admin.deleteUser(userA);
+      if (userA) await admin.auth.admin.deleteUser(userA);
       await client.auth.signOut();
     }
   });

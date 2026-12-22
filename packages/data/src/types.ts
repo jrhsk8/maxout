@@ -71,6 +71,8 @@ export interface NewPuzzle {
   markers?: string[];
   acceptCount?: number;
   margin?: number;
+  /** False adds it turned off, so nobody gets it. */
+  active?: boolean;
 }
 
 export interface UserRating extends Glicko {
