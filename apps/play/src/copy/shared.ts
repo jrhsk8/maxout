@@ -2,6 +2,9 @@
 
 export const WORDMARK = 'Maxout';
 
+/** The public code. */
+export const SOURCE_URL = 'https://github.com/jrhsk8/maxout';
+
 export const MODE_WORDS = {
   solo: 'Solo',
   ranked: 'Ranked',

@@ -38,6 +38,11 @@ describe('the join-the-Discord doors on the info pages', () => {
   it('with no invite configured the link paragraphs vanish rather than dangle', () => {
     render(<About />);
     expect(screen.queryByRole('link', { name: 'Join the Discord' })).toBeNull();
+    // The code link has its own address, so it stays.
+    expect(screen.getByRole('link', { name: 'on GitHub' })).toHaveAttribute(
+      'href',
+      'https://github.com/jrhsk8/maxout',
+    );
     cleanup();
     render(<Help />);
     expect(screen.queryByRole('link', { name: 'ask on Discord' })).toBeNull();

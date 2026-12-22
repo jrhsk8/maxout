@@ -288,6 +288,10 @@ describe('Section nav + view switching', () => {
     const discord = within(footer).getByRole('link', { name: 'Discord' });
     expect(discord).toHaveAttribute('href', 'https://discord.gg/testinvite');
     expect(discord).toHaveAttribute('target', '_blank');
+    expect(within(footer).getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+      'href',
+      'https://github.com/jrhsk8/maxout',
+    );
 
     await user.click(within(footer).getByRole('link', { name: 'About' }));
     const about = screen.getByTestId('view-about');

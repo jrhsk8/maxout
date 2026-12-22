@@ -23,6 +23,7 @@ import { accountCopy } from '../copy/account.js';
 import { appCopy } from '../copy/app.js';
 import { duelCopy } from '../copy/duel.js';
 import { consoleGuardCopy, notFoundCopy } from '../copy/nav.js';
+import { SOURCE_URL } from '../copy/shared.js';
 import { type WallPitch, wallPitch } from '../copy/wall.js';
 import { useAdmin } from '../curation/useAdmin.js';
 import type { DuelRealtime, DuelShareParams, DuelViewDb } from '../duel/index.js';
@@ -781,6 +782,9 @@ export function Account({ db, user, auth, duel }: AccountProps) {
                 {accountCopy.discord}
               </a>
             )}
+            <a href={SOURCE_URL} target="_blank" rel="noreferrer">
+              {accountCopy.github}
+            </a>
             <a href="/privacy" onClick={(e) => openInfoPage(e, 'privacy')}>
               {accountCopy.privacy}
             </a>

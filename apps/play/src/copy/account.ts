@@ -35,6 +35,7 @@ export const accountCopy = {
   privacy: 'Privacy',
   terms: 'Terms',
   discord: 'Discord',
+  github: 'GitHub',
   signIn: 'Sign in',
   signOut: 'Sign out',
 

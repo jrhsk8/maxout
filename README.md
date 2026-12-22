@@ -37,7 +37,7 @@ npm run format:check
 - `packages/data`: everything that talks to the database, and the database schema.
 - `generator`: makes puzzles and bots. It runs on a computer at home, not on the site.
 - `supabase/functions`: payments.
-- [`docs`](docs/README.md): how the real game works, what's been decided, and what we learned the hard way.
+- [`docs`](docs/README.md): how the real game works, and what we learned the hard way.
 
 ## Helping out
 

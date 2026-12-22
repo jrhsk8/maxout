@@ -1,6 +1,6 @@
 /** Text for the About page. */
 
-import { MODE_WORDS, WORDMARK } from './shared.js';
+import { MODE_WORDS, SOURCE_URL, WORDMARK } from './shared.js';
 
 export const aboutCopy = {
   title: `About ${WORDMARK}`,
@@ -109,6 +109,12 @@ export const aboutCopy = {
           pre: `${WORDMARK} has a Discord. It's the place to report bugs, suggest things, find people to play, or talk about Tetris. `,
           link: 'Join the Discord',
           post: ' and say hi.',
+        },
+        {
+          pre: 'The site is open source. You can look through the code or help out ',
+          link: 'on GitHub',
+          href: SOURCE_URL,
+          post: '.',
         },
       ],
     },

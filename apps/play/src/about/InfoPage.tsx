@@ -2,11 +2,11 @@
  * The layout behind About, Help, Privacy and Terms: a heading, a lead line and sections of text.
  */
 
-/** A paragraph can have one bold word or one link in it. */
+/** A paragraph can have one bold word or one link. A link with no `href` goes to `externalHref`. */
 export type InfoPara =
   | string
   | { readonly pre: string; readonly term: string; readonly post: string }
-  | { readonly pre: string; readonly link: string; readonly post: string };
+  | { readonly pre: string; readonly link: string; readonly href?: string; readonly post: string };
 
 export interface InfoSection {
   readonly id: string;
@@ -48,11 +48,12 @@ export function InfoPage({ copy, leadHref, testId, externalHref }: InfoPageProps
           {section.paras.map((para, i) => {
             if (typeof para === 'string') return <p key={i}>{para}</p>;
             if ('link' in para) {
-              if (externalHref === undefined) return null;
+              const href = para.href ?? externalHref;
+              if (href === undefined) return null;
               return (
                 <p key={i}>
                   {para.pre}
-                  <a href={externalHref} target="_blank" rel="noreferrer">
+                  <a href={href} target="_blank" rel="noreferrer">
                     {para.link}
                   </a>
                   {para.post}
