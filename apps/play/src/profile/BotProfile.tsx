@@ -1,32 +1,23 @@
 /** A bot's profile. */
 
-import { deterministicAvatar, resolveAvatar } from '@trainer/core';
 import type { BotGameMeta, BotPersonaRecord, DuelMatchRecord } from '@trainer/data';
 
-import { botProfileCopy, OUTCOME_LABEL } from '../copy/bot.js';
+import { botProfileCopy } from '../copy/bot.js';
 import { notFoundCopy } from '../copy/nav.js';
 import { BlockAvatar } from '../identity/BlockAvatar.js';
+import { botAvatar } from '../identity/bot-avatar.js';
 import { CountryFlag } from '../identity/CountryFlag.js';
-import { NameLink } from '../identity/NameLink.js';
 import { GuardPage } from '../nav/GuardPage.js';
 import { fmt } from '../tables/format.js';
 import { BotTag } from '../tags/BotTag.js';
 import { ActivityFeedRow } from './ActivityFeedRow.js';
-import {
-  type BotPairingRow,
-  buildBotPairingRows,
-  pairingRowMyScore,
-  pairingRowOutcome,
-} from './bot-pairing.js';
 import { StatCard } from './Profile.js';
-import { useBotCorpus } from './useBotCorpus.js';
+import { useBotGames } from './useBotGames.js';
 
 export interface BotProfileDb {
   getBotPersona(key: string): Promise<BotPersonaRecord | null>;
   listBotPersonas(): Promise<BotPersonaRecord[]>;
   listBotGamesForPersona(key: string, limit?: number): Promise<BotGameMeta[]>;
-  /** An opponent's banked games at one start level: the pairing read. */
-  listBotGameMeta(personaKey: string, startLevel: number): Promise<BotGameMeta[]>;
   getBotDuelMatches(key: string, limit?: number): Promise<DuelMatchRecord[]>;
   getUsernames(userIds: readonly string[]): Promise<Map<string, string>>;
 }
@@ -34,9 +25,8 @@ export interface BotProfileDb {
 export interface BotProfileProps {
   db: BotProfileDb;
   botKey: string;
-  /** Opens a paired opponent's own bot page; absent leaves its name unlinked. */
-  onOpenBot?: (key: string) => void;
-  onShowMore?: () => void;
+  onOpenGame: (matchId: string) => void;
+  onSeeAll: () => void;
   onHome: () => void;
 }
 
@@ -55,87 +45,25 @@ export function botRank(
   return null;
 }
 
-function bestScore(
-  games: readonly BotGameMeta[],
-  matches: readonly DuelMatchRecord[],
-): number | null {
-  const corpusBest = games.reduce((max, g) => Math.max(max, g.score), 0);
-  const matchBest = matches.reduce((max, m) => Math.max(max, m.match.botScore ?? 0), 0);
-  const best = Math.max(corpusBest, matchBest);
-  return games.length + matches.length > 0 ? best : null;
-}
-
 const FEED_FIRST = 8;
 
-function FeedItem({ row, onOpenBot }: { row: BotPairingRow; onOpenBot?: (key: string) => void }) {
-  if (row.kind === 'banked') {
-    const { opponent } = row.pairing;
-    return (
-      <ActivityFeedRow
-        kind="duel"
-        testId="bot-feed-row-banked"
-        title={OUTCOME_LABEL[pairingRowOutcome(row)]}
-        meta={
-          <>
-            {botProfileCopy.vsWord}{' '}
-            {onOpenBot ? (
-              <NameLink
-                label={opponent.name}
-                href={`/bot/${opponent.key}`}
-                onOpen={() => onOpenBot(opponent.key)}
-              />
-            ) : (
-              opponent.name
-            )}
-          </>
-        }
-        right={<span className="profile-delta">{fmt(row.game.score)}</span>}
-      />
-    );
-  }
-  const botScore = pairingRowMyScore(row);
-  return (
-    <ActivityFeedRow
-      kind="duel"
-      testId="bot-feed-row-match"
-      title={OUTCOME_LABEL[pairingRowOutcome(row)]}
-      meta={botProfileCopy.matchMeta(row.opponentUsername)}
-      right={botScore != null ? <span className="profile-delta">{fmt(botScore)}</span> : undefined}
-    />
-  );
-}
+export function BotProfile({ db, botKey, onOpenGame, onSeeAll, onHome }: BotProfileProps) {
+  const { bot, roster, best, games } = useBotGames(db, botKey);
 
-export function BotProfile({ db, botKey, onOpenBot, onShowMore, onHome }: BotProfileProps) {
-  // Null until it's all worked out, so half-finished rows don't show.
-  const { persona, roster, games, matches, usernames, pairings } = useBotCorpus(db, botKey);
-
-  if (persona === undefined) {
+  if (bot === undefined) {
     return (
       <section data-testid="view-bot-profile" aria-label={botProfileCopy.regionLabel}>
         <p>{botProfileCopy.loading}</p>
       </section>
     );
   }
-  if (persona === null) {
+  if (bot === null) {
     return <GuardPage copy={notFoundCopy} onHome={onHome} testId="view-bot-not-found" />;
   }
 
   const rank = botRank(roster, botKey);
-  const resolvedAvatar =
-    persona.avatarPiece != null
-      ? resolveAvatar(
-          {
-            piece: persona.avatarPiece,
-            rotation: persona.avatarRotation,
-            level: persona.avatarLevel,
-            glitchLevel: null,
-          },
-          persona.key,
-          false,
-        )
-      : deterministicAvatar(persona.key);
-  const feed = pairings === null ? null : buildBotPairingRows(games, matches, usernames, pairings);
-  const best = bestScore(games, matches);
+  const won = games?.filter((g) => g.outcome === 'win').length ?? 0;
+  const lost = games?.filter((g) => g.outcome === 'loss').length ?? 0;
 
   return (
     <section
@@ -146,11 +74,11 @@ export function BotProfile({ db, botKey, onOpenBot, onShowMore, onHome }: BotPro
       <div className="profile-grid">
         <div className="profile-main">
           <header className="profile-identity">
-            <BlockAvatar avatar={resolvedAvatar} size={62} framed label={persona.name} />
+            <BlockAvatar avatar={botAvatar(bot)} size={62} framed label={bot.name} />
             <div className="profile-identity-text">
               <h2 className="profile-name" data-testid="bot-profile-name">
-                <CountryFlag code={persona.country} large />
-                {persona.name}
+                <CountryFlag code={bot.country} large />
+                {bot.name}
               </h2>
               <BotTag />
             </div>
@@ -166,9 +94,9 @@ export function BotProfile({ db, botKey, onOpenBot, onShowMore, onHome }: BotPro
           <div className="profile-cards">
             <StatCard
               label={botProfileCopy.ratingLabel}
-              value={Math.round(persona.rating)}
+              value={Math.round(bot.rating)}
               delta={null}
-              hint={botProfileCopy.ratingHint}
+              hint=""
               series={[]}
               tone="good"
               testId="bot-profile-rating"
@@ -177,16 +105,16 @@ export function BotProfile({ db, botKey, onOpenBot, onShowMore, onHome }: BotPro
               label={botProfileCopy.bestScoreLabel}
               value={best}
               delta={null}
-              hint={best === null ? botProfileCopy.noBestYet : botProfileCopy.bestScoreHint}
+              hint=""
               series={[]}
               tone="accent"
               testId="bot-profile-best"
             />
             <StatCard
               label={botProfileCopy.gamesLabel}
-              value={games.length + matches.length}
+              value={games?.length ?? null}
               delta={null}
-              hint={botProfileCopy.gamesHint(games.length, matches.length)}
+              hint={games && games.length > 0 ? botProfileCopy.recordHint(won, lost) : ''}
               series={[]}
               tone="blue"
               testId="bot-profile-games"
@@ -195,34 +123,47 @@ export function BotProfile({ db, botKey, onOpenBot, onShowMore, onHome }: BotPro
         </div>
 
         <aside className="profile-rail">
-          <div className="panel-hard is-rounded" data-testid="bot-profile-feed">
+          <div className="panel" data-testid="bot-profile-feed">
             <div className="profile-panel-head">
               <h2 className="profile-panel-title">{botProfileCopy.feedTitle}</h2>
+              {games && games.length > FEED_FIRST ? (
+                <button
+                  type="button"
+                  className="profile-link"
+                  data-testid="bot-feed-see-all"
+                  onClick={onSeeAll}
+                >
+                  {botProfileCopy.seeAll}
+                </button>
+              ) : null}
             </div>
-            {feed === null ? (
+            {games === null ? (
               <p className="profile-empty">{botProfileCopy.loading}</p>
-            ) : feed.length === 0 ? (
+            ) : games.length === 0 ? (
               <p className="profile-empty" data-testid="bot-feed-empty">
                 {botProfileCopy.feedEmpty}
               </p>
             ) : (
-              <>
-                <ul className="profile-activity" data-testid="bot-feed">
-                  {feed.slice(0, FEED_FIRST).map((row) => (
-                    <FeedItem key={`${row.kind}-${row.id}`} row={row} onOpenBot={onOpenBot} />
-                  ))}
-                </ul>
-                {feed.length > FEED_FIRST && onShowMore ? (
-                  <button
-                    type="button"
-                    className="profile-link"
-                    data-testid="bot-feed-show-more"
-                    onClick={onShowMore}
-                  >
-                    {botProfileCopy.showMore}
-                  </button>
-                ) : null}
-              </>
+              <ul className="profile-activity" data-testid="bot-feed">
+                {games.slice(0, FEED_FIRST).map((game) => (
+                  <ActivityFeedRow
+                    key={game.id}
+                    kind="duel"
+                    testId="bot-feed-row"
+                    title={botProfileCopy.gameTitle(
+                      game.outcome,
+                      game.opponent ?? botProfileCopy.unknownOpponent,
+                    )}
+                    meta={botProfileCopy.gameMeta(
+                      fmt(game.score),
+                      fmt(game.opponentScore),
+                      game.startLevel,
+                    )}
+                    right={<span className="profile-activity-watch">{botProfileCopy.replay}</span>}
+                    link={{ href: `/match/${game.id}`, onOpen: () => onOpenGame(game.id) }}
+                  />
+                ))}
+              </ul>
             )}
           </div>
         </aside>

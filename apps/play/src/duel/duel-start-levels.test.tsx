@@ -5,7 +5,7 @@
  */
 
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { DuelRating } from '@trainer/data';
@@ -68,15 +68,16 @@ function renderRanked(rating: Partial<DuelRating> | null) {
 }
 
 const options = () =>
-  [...(screen.getByLabelText('Start level') as HTMLSelectElement).options].map((o) => ({
-    level: Number(o.value),
-    disabled: o.disabled,
-  }));
+  within(screen.getByRole('radiogroup', { name: 'Start level' }))
+    .getAllByRole<HTMLButtonElement>('radio')
+    .map((b) => ({ level: Number(b.textContent), disabled: b.disabled }));
 
 describe('ranked start levels', () => {
   it('offers one start per speed step', async () => {
     renderRanked(null);
-    await waitFor(() => expect(screen.getByLabelText('Start level')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByRole('radiogroup', { name: 'Start level' })).toBeInTheDocument(),
+    );
     expect(options().map((o) => o.level)).toEqual([0, 3, 6, 9, 12, 15, 18, 19]);
     expect(options().every((o) => !o.disabled)).toBe(true);
   });
@@ -95,7 +96,9 @@ describe('ranked start levels', () => {
     expect(options().find((o) => o.level === 12)?.disabled).toBe(false);
     cleanup();
     renderRanked({ rating: 2000, games: 9 });
-    await waitFor(() => expect(screen.getByLabelText('Start level')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByRole('radiogroup', { name: 'Start level' })).toBeInTheDocument(),
+    );
     expect(options().every((o) => !o.disabled)).toBe(true);
   });
 });

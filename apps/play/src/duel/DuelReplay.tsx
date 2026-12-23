@@ -231,7 +231,7 @@ export function DuelReplay({ record, meId, db, onClose, onGameEnd }: DuelReplayP
           {duelCopy.restartButton}
         </button>
         <button type="button" className="cta-ghost cta-ghost-sm" onClick={onClose}>
-          {duelCopy.backToHistoryButton}
+          {duelCopy.back}
         </button>
       </div>
       <div className="duel-boards">

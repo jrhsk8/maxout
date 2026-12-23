@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 
+import { isPlainClick } from '../identity/NameLink.js';
 import { fadeItem, m } from '../motion/motion.js';
 
 export interface ActivityFeedRowProps {
@@ -12,6 +13,8 @@ export interface ActivityFeedRowProps {
   right?: ReactNode;
   animated?: boolean;
   testId?: string;
+  /** Makes the whole row a link. */
+  link?: { href: string; onOpen: () => void };
 }
 
 export function ActivityFeedRow({
@@ -21,6 +24,7 @@ export function ActivityFeedRow({
   right,
   animated = false,
   testId,
+  link,
 }: ActivityFeedRowProps) {
   const inner = (
     <>
@@ -37,8 +41,22 @@ export function ActivityFeedRow({
       {inner}
     </m.li>
   ) : (
-    <li className="profile-activity-row" data-testid={testId}>
-      {inner}
+    <li className={link ? undefined : 'profile-activity-row'} data-testid={testId}>
+      {link ? (
+        <a
+          className="profile-activity-row is-link"
+          href={link.href}
+          onClick={(e) => {
+            if (!isPlainClick(e)) return;
+            e.preventDefault();
+            link.onOpen();
+          }}
+        >
+          {inner}
+        </a>
+      ) : (
+        inner
+      )}
     </li>
   );
 }

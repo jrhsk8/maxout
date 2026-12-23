@@ -1,13 +1,6 @@
 export { Profile, type ProfileProps } from './Profile.js';
 export { BotProfile, type BotProfileProps, type BotProfileDb, botRank } from './BotProfile.js';
-export { BotRankedHistory, type BotRankedHistoryProps } from './BotRankedHistory.js';
-export {
-  type BotPairingRow,
-  buildBotPairingRows,
-  pairingRowMyScore,
-  pairingRowOpponentScore,
-  pairingRowOutcome,
-} from './bot-pairing.js';
+export { BotGamesPage, type BotGamesPageProps } from './BotGamesPage.js';
 export {
   useProfileSummary,
   type ProfileSummary,

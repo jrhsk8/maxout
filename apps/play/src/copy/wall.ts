@@ -30,7 +30,7 @@ export const wallPitch = {
   },
   ranked: {
     heading: 'Ranked needs an account',
-    body: 'Ranked games change your rating, so you need an account to keep it.',
+    body: 'You can play a friend or a bot without one.',
   },
   profile: {
     heading: 'Your profile needs an account',

@@ -50,7 +50,9 @@ export function createBots(s: DuelCore) {
   }
 
   async function startBotMatch(pinnedKey?: string): Promise<void> {
-    if (s.phase !== 'queued' || !s.myTicket || s.startLevel === null || s.isAnonymous) return;
+    if (s.phase !== 'queued' || !s.myTicket || s.startLevel === null) return;
+    // Guests can play a bot, but not for a rating.
+    if (s.isAnonymous && s.ratedMode) return;
     try {
       const bankReads = pinnedKey
         ? {
@@ -96,7 +98,8 @@ export function createBots(s: DuelCore) {
         handles: { a: s.username, b: persona.name },
         tags: { a: s.myTags, b: [] },
         rated: s.ratedMode,
-        persisted: true,
+        // Games with guests aren't saved.
+        persisted: !s.isAnonymous,
         sources: { a: 'clone', b: 'clone' },
         format: botFormat,
         setId: botSetId,
@@ -108,20 +111,22 @@ export function createBots(s: DuelCore) {
         rating: Math.round(persona.rating),
         tags: [],
       };
-      if (s.setId) {
-        await s.db.insertDuelSet({
-          id: s.setId,
-          format: s.setFormat,
-          playerA: s.userId,
-          playerB: botId,
+      if (s.match.persisted) {
+        if (s.setId) {
+          await s.db.insertDuelSet({
+            id: s.setId,
+            format: s.setFormat,
+            playerA: s.userId,
+            playerB: botId,
+          });
+        }
+        await s.set.insertMatchRow(s.match, {
+          source: 'clone',
+          botKey: persona.key,
+          botGameId: banked.id,
+          botScore: banked.score,
         });
       }
-      await s.set.insertMatchRow(s.match, {
-        source: 'clone',
-        botKey: persona.key,
-        botGameId: banked.id,
-        botScore: banked.score,
-      });
       // The console keeps playing if the page reloads, so save enough to pick the match back up.
       s.savedBot =
         s.mySource === 'capture'
@@ -139,6 +144,7 @@ export function createBots(s: DuelCore) {
             }
           : null;
 
+      if (s.left) return;
       await s.queueChannel?.leave().catch(() => {});
       s.queueChannel = null;
       s.recheckTimer = s.clearTimer(s.recheckTimer);
@@ -148,6 +154,25 @@ export function createBots(s: DuelCore) {
       s.phase = 'starting';
       s.play.maybeBeginPlay();
       s.emit();
+    } catch (e) {
+      s.setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  /** They picked the bot, so it skips the queue. */
+  async function playBot(
+    level: number,
+    options: { botKey: string; format?: DuelFormat },
+  ): Promise<void> {
+    if (s.phase !== 'idle') throw new Error('session already used');
+    s.queueFormat = options.format ?? 'bo1';
+    s.botServeStarted = true;
+    try {
+      await s.queue.makeTicket(level, false);
+      if (s.left) return;
+      s.phase = 'queued';
+      await startBotMatch(options.botKey);
+      if (s.phase === 'queued') s.setError(duelCopy.botHasNoGames);
     } catch (e) {
       s.setError(e instanceof Error ? e.message : String(e));
     }
@@ -263,12 +288,14 @@ export function createBots(s: DuelCore) {
         ratings: { a: myGlicko, b: botGlicko },
       };
       s.set.resetGameState();
-      await s.set.insertMatchRow(s.match, {
-        source: 'clone',
-        botKey: persona.key,
-        botGameId: banked.id,
-        botScore: banked.score,
-      });
+      if (s.match.persisted) {
+        await s.set.insertMatchRow(s.match, {
+          source: 'clone',
+          botKey: persona.key,
+          botGameId: banked.id,
+          botScore: banked.score,
+        });
+      }
       adoptBankedOpponent(banked, botInputs);
       s.opponentReady = true;
       s.phase = 'starting';
@@ -291,5 +318,5 @@ export function createBots(s: DuelCore) {
     return s.myNextGlicko ?? s.result.snapshots().me;
   }
 
-  return { startBotMatch, startNextBotGame, resumeBotMatch };
+  return { playBot, startBotMatch, startNextBotGame, resumeBotMatch };
 }

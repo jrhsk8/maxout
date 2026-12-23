@@ -49,6 +49,8 @@ export class DuelCore {
 
   readonly listeners = new Set<() => void>();
   phase: DuelPhase = 'idle';
+  /** They left, so anything still loading has to stop. */
+  left = false;
   error: string | null = null;
   /** Shown while waiting for an opponent, when the last one never showed up. */
   notice: string | null = null;

@@ -125,6 +125,7 @@ export type {
   SoloLeaderboardSelf,
   PuzzleLeaderboardEntry,
   PuzzleLeaderboardSelf,
+  BotParams,
   BotPersonaRecord,
   BotGameRecord,
   BotGameMeta,

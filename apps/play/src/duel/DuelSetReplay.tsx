@@ -91,7 +91,7 @@ export function DuelSetReplay({ setRecord, meId, db, onClose }: DuelSetReplayPro
         <div>
           <p>{duelCopy.setGameMissingLog}</p>
           <button type="button" className="cta-ghost cta-ghost-sm" onClick={onClose}>
-            {duelCopy.backToHistoryButton}
+            {duelCopy.back}
           </button>
         </div>
       )}

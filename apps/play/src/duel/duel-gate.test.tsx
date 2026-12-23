@@ -5,7 +5,6 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { duelCopy } from '../copy/duel.js';
 import { fakeDuelViewDb, inertDuelRealtime } from '../test/duel-fakes.js';
 import { DuelView, type DuelViewDb } from './DuelView.js';
 
@@ -31,26 +30,20 @@ function renderView(db: DuelViewDb) {
 }
 
 describe('ranked gate vs the guest testing switch (duel_config.allow_guest_ranked)', () => {
-  it('flag off: a guest gets the two things that work for them and the account wall, never the dead queue form', async () => {
+  it('flag off: a guest starts on the bot tab, and only the ranked tab asks for an account', async () => {
     const user = userEvent.setup();
     renderView(fakeDb());
 
-    expect(await screen.findByTestId('signup-wall')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Find match' })).not.toBeInTheDocument();
-    // Console needs a linked account too: a blocked guest never sees the choice to play from one.
+    expect(await screen.findByRole('heading', { name: 'Play a bot' })).toBeInTheDocument();
+    // Console needs an account too, so a guest never sees the choice to play from one.
     expect(screen.queryByTestId('duel-play-on')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Friend' }));
+    expect(screen.getByRole('button', { name: 'Get the link' })).toBeEnabled();
+    expect(screen.queryByTestId('signup-wall')).not.toBeInTheDocument();
 
-    // Both doors open the tab they name, and each works without an account.
-    await user.click(screen.getByRole('button', { name: duelCopy.guestWatchButton }));
-    expect(screen.getByRole('button', { name: duelCopy.tabWatch })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
-    await user.click(screen.getByRole('button', { name: duelCopy.tabPlay }));
-    await user.click(screen.getByRole('button', { name: duelCopy.guestFriendlyButton }));
-    expect(
-      await screen.findByRole('button', { name: duelCopy.challengeFriendButton }),
-    ).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: 'Ranked' }));
+    expect(screen.getByTestId('signup-wall')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Find match' })).not.toBeInTheDocument();
   });
 
   it('flag on: a guest with an already-claimed username goes straight to the queue, no wall, toggle back', async () => {

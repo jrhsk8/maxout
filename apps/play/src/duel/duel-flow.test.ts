@@ -4,7 +4,7 @@
  * against an in-memory realtime hub and db.
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { duelOutcomeFor } from '@trainer/data';
 import {
@@ -843,6 +843,110 @@ async function bankOneGame(seed: string, startLevel: number, script?: (t: number
     createdAt: '2026-07-05T00:00:00Z',
   };
 }
+
+describe('playing a bot you picked', () => {
+  const bot = (key: string, rating: number) => ({
+    key,
+    name: key,
+    rating,
+    deviation: 75,
+    volatility: 0.06,
+    homeLevels: [18],
+    modelVersion: 5,
+    country: null,
+    avatarPiece: null,
+    avatarRotation: null,
+    avatarLevel: null,
+    anchorRating: null,
+  });
+
+  async function setup(isAnonymous: boolean) {
+    const hub = createHub();
+    const fake = createFakeDb();
+    const games = [
+      { ...(await bankOneGame('CAFE01', 18)), id: 'g1', personaKey: 'strong' },
+      { ...(await bankOneGame('BEEF02', 18)), id: 'g2', personaKey: 'strong' },
+    ];
+    const joinQueue = vi.fn(hub.realtime.joinQueue);
+    const time = manualTime();
+    let n = 0;
+    const session = createDuelSession({
+      db: {
+        ...fake.db,
+        // The weak one is closer to a new player's rating, so ranked would pick it.
+        listBotPersonas: async () => [bot('close', 1500), bot('strong', 2800)],
+        listBotGameMeta: async (key, level) =>
+          games.filter((g) => g.personaKey === key && g.startLevel === level),
+        getBotGame: async (id) => games.find((g) => g.id === id) ?? null,
+      },
+      realtime: { ...hub.realtime, joinQueue },
+      userId: 'user-a',
+      username: 'user-a',
+      isAnonymous,
+      uuid: () => `id-${n++}`,
+      random: Math.random,
+      now: time.now,
+      timers: time.timers,
+    });
+    return { ...fake, joinQueue, time, session };
+  }
+
+  async function playOutBot(session: DuelSession, advance: (ms: number) => Promise<void>) {
+    const done = () =>
+      session.state().phase === 'error' ||
+      (session.state().set ? session.state().set!.decided : session.state().verdict !== null);
+    for (let block = 0; block < 1500 && !done(); block++) {
+      if (session.state().phase === 'intermission') await readyUp([session], advance);
+      for (let frame = 0; frame < 500; frame++) {
+        session.tick((block * 500 + frame) % 7 === 0 ? 0 : BUTTON.DOWN);
+      }
+      await advance(1_000);
+      await flush();
+    }
+  }
+
+  it('plays that bot right away, saves the set, and never touches a rating', async () => {
+    const { session, time, joinQueue, matches, results, sets, ratings } = await setup(false);
+    await session.playBot(18, { botKey: 'strong', format: 'bo3' });
+    expect(session.state().phase).toBe('starting');
+    expect(session.state().opponent?.username).toBe('strong');
+    expect(joinQueue).not.toHaveBeenCalled();
+
+    await readyUp([session], time.advance);
+    await playOutBot(session, time.advance);
+    expect(session.state().set).toMatchObject({ decided: true, myWins: 2 });
+    expect(session.state().verdict).toMatchObject({ rating: null, ratingPending: false });
+
+    expect([...matches.values()].map((m) => m.rated)).toEqual([false, false]);
+    expect(results.size).toBe(2);
+    expect([...sets.values()][0].status).toBe('complete');
+    expect(ratings.has('user-a')).toBe(false);
+  }, 120_000);
+
+  it('lets a guest play, and saves nothing', async () => {
+    const { session, time, matches, results, sets } = await setup(true);
+    await session.playBot(18, { botKey: 'strong' });
+    await readyUp([session], time.advance);
+    await playOutBot(session, time.advance);
+    expect(session.state().verdict?.outcome).toBe('win');
+    expect(matches.size + results.size + sets.size).toBe(0);
+  }, 60_000);
+
+  it('says so when the bot has no game at that level', async () => {
+    const { session } = await setup(false);
+    await session.playBot(18, { botKey: 'close' });
+    expect(session.state().phase).toBe('error');
+  });
+
+  it('stays closed when they leave while it loads', async () => {
+    const { session, matches } = await setup(false);
+    const starting = session.playBot(18, { botKey: 'strong' });
+    await session.leave();
+    await starting;
+    expect(session.state().phase).toBe('idle');
+    expect(matches.size).toBe(0);
+  });
+});
 
 describe('bot fallback', () => {
   it('serves a banked bot after the wait, plays it, rates vs the persona, persists bot columns', async () => {

@@ -90,6 +90,7 @@ export function createDuelSession(deps: DuelSessionDeps): DuelSession {
   }
 
   async function leave(): Promise<void> {
+    s.left = true;
     s.handshakeTimer = s.clearTimer(s.handshakeTimer);
     s.graceTimer = s.clearTimer(s.graceTimer);
     s.recheckTimer = s.clearTimer(s.recheckTimer);
@@ -123,6 +124,7 @@ export function createDuelSession(deps: DuelSessionDeps): DuelSession {
   return {
     join: s.queue.join,
     joinChallenge: s.queue.joinChallenge,
+    playBot: s.bots.playBot,
     resumeBotMatch: s.bots.resumeBotMatch,
     declareGameOver: s.play.declareGameOver,
     requestRematch,

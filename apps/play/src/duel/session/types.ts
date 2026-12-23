@@ -155,6 +155,8 @@ export interface SavedBotMatch {
 
 export interface DuelSession {
   join(startLevel: number, options?: DuelQueueOptions): Promise<void>;
+  /** An unrated match against the bot they picked. */
+  playBot(startLevel: number, options: { botKey: string; format?: DuelFormat }): Promise<void>;
   resumeBotMatch(saved: SavedBotMatch): Promise<void>;
   /** For when a console game is over and we didn't notice. */
   declareGameOver(): void;

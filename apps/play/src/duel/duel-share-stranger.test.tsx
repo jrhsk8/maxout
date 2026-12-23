@@ -99,7 +99,7 @@ describe('a stranger opening a shared /match/ID link', () => {
     };
     renderView({ getDuelMatch: async (id) => (id === 'm2' ? half : null) }, { matchId: 'm2' });
 
-    expect(await screen.findByTestId('guest-duels')).toBeInTheDocument();
+    expect(await screen.findByTestId('duel-bot-picker')).toBeInTheDocument();
     expect(screen.queryByTestId('duel-replay')).not.toBeInTheDocument();
   });
 });

@@ -1,6 +1,6 @@
 /**
  * Checks the format surfaces: ranked is single games only, so the queue form has no format pick and
- * every queue ticket reads Bo1; the Friendly form owns the best-of pick and the choice rides the
+ * every queue ticket reads Bo1; the Friend form owns the best-of pick and the choice rides the
  * challenge ticket, where pairing matches formats.
  */
 
@@ -70,16 +70,16 @@ describe('format surfaces', () => {
     expect(tickets[0].format).toBe('bo1');
   });
 
-  it('the Friendly form offers single game through Bo7 and the pick rides the challenge ticket', async () => {
+  it('the Friend form offers single game through Bo7 and the pick rides the challenge ticket', async () => {
     const challengeTickets: { format?: string }[] = [];
     renderQueueForm([], challengeTickets);
     await waitFor(() => expect(screen.getByRole('button', { name: 'Find match' })).toBeEnabled());
-    await userEvent.click(screen.getByRole('button', { name: 'Friendly' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Friend' }));
     for (const name of ['Single game', 'Best of 3', 'Best of 5', 'Best of 7']) {
       expect(screen.getByRole('radio', { name: new RegExp(name) })).toBeInTheDocument();
     }
     await userEvent.click(screen.getByRole('radio', { name: /Best of 5/ }));
-    await userEvent.click(screen.getByRole('button', { name: 'Challenge a friend' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Get the link' }));
     await waitFor(() => expect(challengeTickets.length).toBeGreaterThan(0));
     expect(challengeTickets[0].format).toBe('bo5');
   });

@@ -45,8 +45,8 @@ import { placeRoute, useRoute } from '../nav/useRoute.js';
 import { PrefsProvider } from '../prefs/index.js';
 import { ProPage, useEntitlement } from '../pro/index.js';
 import {
+  BotGamesPage,
   BotProfile,
-  BotRankedHistory,
   Profile,
   useForeignProfile,
   useProfileSummary,
@@ -199,17 +199,26 @@ export function Account({ db, user, auth, duel }: AccountProps) {
         : route.kind === 'set'
           ? { challenge: null, matchId: null, setId: route.id }
           : null;
+  // A match opened from another page, so closing it goes back there.
+  const [openedGame, setOpenedGame] = useState<string | null>(null);
+  const openGame = (matchId: string) => {
+    setOpenedGame(matchId);
+    navigate({ kind: 'match', id: matchId });
+  };
   // Null once we've looked and nobody has that name.
   const [playerLookup, setPlayerLookup] = useState<{
     username: string;
     userId: string | null;
   } | null>(null);
   // While a match is on, the address points at it and leaving asks first.
-  const onLiveMatch = (live: { matchId: string; leave: () => void } | null) => {
+  const onLiveMatch = (live: { matchId: string; rated: boolean; leave: () => void } | null) => {
     if (live) {
       // Go there first, or the warning asks about this move too.
       navigate({ kind: 'match', id: live.matchId });
-      setLeaveGuard({ message: duelCopy.leaveMatchConfirm, onLeave: live.leave });
+      setLeaveGuard({
+        message: live.rated ? duelCopy.leaveMatchConfirm : duelCopy.leaveUnratedConfirm,
+        onLeave: live.leave,
+      });
     } else {
       setLeaveGuard(null);
     }
@@ -444,6 +453,11 @@ export function Account({ db, user, auth, duel }: AccountProps) {
             onSignUp={goSignUp}
             onSignIn={goSignIn}
             initial={duelParams}
+            onReplayClose={
+              route.kind === 'match' && route.id === openedGame
+                ? () => window.history.back()
+                : undefined
+            }
             onLiveMatch={onLiveMatch}
             onOpenConsole={() => openConsole('duels')}
             consoleHandoff={consoleHandoff === 'duels'}
@@ -643,18 +657,18 @@ export function Account({ db, user, auth, duel }: AccountProps) {
         <BotProfile
           db={db}
           botKey={route.key}
-          onOpenBot={(key) => navigate({ kind: 'bot', key })}
-          onShowMore={() => navigate({ kind: 'botRanked', key: route.key })}
+          onOpenGame={openGame}
+          onSeeAll={() => navigate({ kind: 'botRanked', key: route.key })}
           onHome={() => go('home')}
         />
       );
     }
     if (route.kind === 'botRanked') {
       return (
-        <BotRankedHistory
+        <BotGamesPage
           db={db}
           botKey={route.key}
-          onOpenBot={(key) => navigate({ kind: 'bot', key })}
+          onOpenGame={openGame}
           onOpenPlayer={(username) => navigate({ kind: 'player', username })}
           onBack={() => navigate({ kind: 'bot', key: route.key })}
           onHome={() => go('home')}

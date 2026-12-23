@@ -914,7 +914,7 @@ describe('Guest bar and account walls', () => {
     expect(screen.queryByTestId('signup-wall')).not.toBeInTheDocument();
   });
 
-  it("Ranked's Play tab walls the queue for a guest; Watch stays free", async () => {
+  it('only the Ranked tab asks a guest to sign up', async () => {
     const user = userEvent.setup();
     const duel: AccountDuel = {
       db: {
@@ -928,6 +928,11 @@ describe('Guest bar and account walls', () => {
     renderGuest(duel);
 
     await user.click(screen.getByRole('button', { name: 'Duels' }));
+    expect(await screen.findByTestId('duel-bot-picker')).toBeInTheDocument();
+    expect(screen.queryByTestId('signup-wall')).not.toBeInTheDocument();
+    await user.click(
+      within(screen.getByTestId('view-duels')).getByRole('button', { name: 'Ranked' }),
+    );
     expect(await screen.findByTestId('signup-wall')).toBeInTheDocument();
 
     await user.click(

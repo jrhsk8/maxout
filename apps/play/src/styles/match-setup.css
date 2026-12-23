@@ -43,7 +43,7 @@
   display: flex;
   background: var(--field);
   border: 1px solid var(--panel-edge);
-  border-radius: 999px;
+  border-radius: var(--radius-card);
   padding: 4px;
 }
 
@@ -59,12 +59,12 @@
   font-size: 13px;
   font-weight: 600;
   padding: 11px 16px;
-  border-radius: 999px;
+  border-radius: 7px;
   transition: color 0.2s;
 }
 
 .option-pills button[aria-checked='true'] {
-  color: #000;
+  color: var(--ink);
 }
 
 .option-pills-thumb {
@@ -72,9 +72,9 @@
   z-index: 0;
   top: 4px;
   bottom: 4px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--mode) 82%, white), var(--mode));
-  box-shadow: 0 0 18px color-mix(in srgb, var(--mode) 55%, transparent);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--mode) 20%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mode) 45%, transparent);
   transition:
     left 0.26s cubic-bezier(0.3, 1.2, 0.35, 1),
     width 0.26s cubic-bezier(0.3, 1.2, 0.35, 1);
@@ -93,7 +93,8 @@
   cursor: not-allowed;
 }
 
-.solo-setup {
+.solo-setup,
+.duel-setup {
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -107,8 +108,151 @@
   text-align: center;
 }
 
-.solo-setup .duel-actions {
+.solo-setup .duel-actions,
+.duel-setup .duel-actions {
   justify-content: center;
+}
+
+.duel-tabs {
+  display: flex;
+  width: fit-content;
+  margin-inline: auto;
+}
+
+/* The same words are in the same place on every tab. */
+.duel-setup .screen-heading {
+  margin-bottom: 4px;
+}
+
+.duel-card .screen-heading {
+  text-align: center;
+}
+
+.duel-card .signup-wall {
+  text-align: center;
+}
+
+.duel-card .signup-wall .info-banner {
+  padding: 0;
+  background: none;
+  border: none;
+}
+
+.duel-card .signup-wall .row {
+  justify-content: center;
+}
+
+.duel-starting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.duel-starting .screen-heading {
+  margin: 0;
+}
+
+.duel-starting .duel-ready {
+  text-align: center;
+}
+
+.duel-lead {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--ink-dim);
+}
+
+.duel-setup .notice,
+.duel-setup .info-banner {
+  margin: 0;
+}
+
+.bot-pick {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+}
+
+.bot-pick-who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.bot-pick-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.bot-pick-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Keeps its space when a bot doesn't have any, so the slider never moves. */
+.bot-pick-habits {
+  min-height: 18px;
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-dim);
+}
+
+.bot-pick-rating {
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bot-pick-facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px 16px;
+  margin: 14px 0 0;
+}
+
+.bot-pick-facts dt {
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
+.bot-pick-facts dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.bot-pick-range {
+  display: block;
+  width: 100%;
+  margin: 14px 0 6px;
+  accent-color: var(--mode);
+}
+
+.bot-pick-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-faint);
+}
+
+@media (max-width: 720px) {
+  .duel-tabs .seg-tabs-btn {
+    padding-inline: 12px;
+  }
+
+  .bot-pick-facts {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 .solo-setup-col {
@@ -151,9 +295,9 @@
 
 /* The mode's color, because orange is only for the main button. */
 .level-pill[aria-checked='true'] {
-  background: var(--mode);
-  border-color: transparent;
-  color: var(--on-accent);
+  background: color-mix(in srgb, var(--mode) 20%, transparent);
+  border-color: color-mix(in srgb, var(--mode) 45%, transparent);
+  color: var(--ink);
 }
 
 .level-pill:disabled {
@@ -185,7 +329,6 @@ button.cta-primary {
   color: var(--on-accent);
   background: var(--accent);
   border: 1px solid transparent;
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 26%, transparent);
   padding: 12px 28px;
 }
 
@@ -208,47 +351,6 @@ button.cta-ghost:hover {
 button.cta-ghost-sm {
   padding: 7px 13px;
   font-size: 12px;
-}
-
-/* What guests can do */
-.guest-duels {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-.guest-duels .panel {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 0;
-  padding: 20px;
-  background: var(--raised);
-  box-shadow: none;
-}
-.guest-duels h2 {
-  margin: 0;
-  font-size: 18px;
-}
-.guest-duels p {
-  margin: 0 0 auto;
-  font-size: 14px;
-}
-.guest-duels button {
-  margin-top: 6px;
-}
-
-.duel-card .guest-duels + .signup-wall {
-  max-width: none;
-  margin: 26px 0 0;
-  padding: 24px 0 0;
-  border-top: 1px solid var(--panel-edge);
-}
-
-@media (max-width: 720px) {
-  .guest-duels {
-    grid-template-columns: 1fr;
-  }
 }
 
 .duel-setup-grid {
@@ -315,16 +417,6 @@ button.cta-ghost-sm {
   width: 100%;
   height: 100%;
   object-fit: contain;
-}
-
-.feed-screen-clone {
-  background: var(--nes-field);
-  border-style: dashed;
-  text-align: center;
-  padding: 18px;
-  font-size: 12px;
-  color: var(--ink-dim);
-  line-height: 1.5;
 }
 
 .feed-nosignal {

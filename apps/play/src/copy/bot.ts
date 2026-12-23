@@ -6,29 +6,28 @@ export const botProfileCopy = {
   regionLabel: 'bot profile',
   loading: 'Loading…',
 
-  // --- Rank and stat cards ---
   rankOfTotal: (rank: number, total: number) => `#${rank} of ${total} bots`,
   ratingLabel: 'Rating',
-  ratingHint: 'From playing the other bots',
   bestScoreLabel: 'Best score',
-  bestScoreHint: 'Against bots or players',
-  noBestYet: 'No games yet',
   gamesLabel: 'Games',
-  gamesHint: (banked: number, ranked: number) => `${banked} against bots · ${ranked} ranked`,
+  recordHint: (won: number, lost: number) => `${won} won, ${lost} lost`,
 
   feedTitle: 'Recent games',
-  feedEmpty: 'No games yet.',
-  matchMeta: (username: string) => `vs ${username}`,
-  // The name after it is a link, so this is by itself.
+  feedEmpty: 'Nobody has played this bot yet.',
+  gameTitle: (outcome: DuelOutcome, opponent: string) =>
+    `${outcome === 'win' ? 'Beat' : outcome === 'loss' ? 'Lost to' : 'Tied'} ${opponent}`,
+  gameMeta: (score: string, opponentScore: string, level: number) =>
+    `${score} to ${opponentScore}, level ${level}`,
+  unrated: 'Unrated',
   vsWord: 'vs',
   unknownOpponent: '(unknown)',
-  showMore: 'Show more',
+  replay: 'Replay',
+  seeAll: 'See all',
 
-  // --- The ranked history page: the feed's Show more door ---
-  rankedRegionLabel: 'bot ranked history',
-  rankedTitle: 'Ranked history',
+  // --- All of its games ---
+  gamesRegionLabel: 'bot games',
+  gamesTitle: 'Games',
   backToProfile: '← Back to profile',
-  rankedEmpty: 'No games yet.',
   colWhen: 'Time',
   colOpponent: 'Opponent',
   colLevel: 'Level',
@@ -36,12 +35,30 @@ export const botProfileCopy = {
   colResult: 'Result',
 } as const;
 
-/** Plain-language label for a duel's standing, from the bot's own side. */
-export const OUTCOME_LABEL: Record<DuelOutcome, string> = {
-  win: 'Won',
-  loss: 'Lost',
-  draw: 'Draw',
-  pending: 'Pending',
-  void: 'Void',
-  abandoned: 'Abandoned',
-};
+/** How a bot plays, for picking one. */
+export const botTraitCopy = {
+  styleLabel: 'Style',
+  reactionLabel: 'Reaction',
+  misdropsLabel: 'Misdrops',
+  scoreLabel: 'Usual score',
+  none: '-',
+
+  das: 'DAS',
+  dasQuicktap: 'DAS, quicktaps',
+  tap: (hz: number) => `Tap, ${hz}Hz`,
+  roll: (hz: number) => `Roll, ${hz}Hz`,
+  reaction: (ms: number) => `${ms}ms`,
+  rare: 'Rare',
+  some: 'Some',
+  often: 'Often',
+
+  centerWell: 'Center well',
+  leftLean: 'Misdrops to the left',
+  hesitator: 'Freezes on close calls',
+  burnShy: 'Hates burning',
+  tallStacker: 'Fine on a high stack',
+  streaky: 'Streaky',
+  holes: 'Struggles with holes',
+  pureTetris: 'Goes for tetrises',
+  tucks: 'Good at tucks',
+} as const;

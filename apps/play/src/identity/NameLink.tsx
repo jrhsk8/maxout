@@ -2,6 +2,11 @@
 
 import type { KeyboardEvent, MouseEvent } from 'react';
 
+/** False for a click that opens a new tab or window, so the browser can handle it. */
+export function isPlainClick(e: MouseEvent): boolean {
+  return !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0);
+}
+
 export interface NameLinkProps {
   label: string;
   /** With this it's a real link they can open in a new tab. */
@@ -17,7 +22,7 @@ export function NameLink({ label, href, onOpen }: NameLinkProps) {
         href={href}
         onClick={(e: MouseEvent) => {
           e.stopPropagation();
-          if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          if (!isPlainClick(e)) return;
           e.preventDefault();
           onOpen();
         }}

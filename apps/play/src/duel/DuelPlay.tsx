@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import type { DuelFormat, DuelRating, PlayerTag } from '@trainer/data';
+import type { BotPersonaRecord, DuelFormat, DuelRating, PlayerTag } from '@trainer/data';
 import type { NesGameSnapshot } from '@trainer/game';
 import { cappedLevel, frameMsForRegion } from '@trainer/game';
 
@@ -22,8 +22,11 @@ import { useOnscreenControls } from '../game/useOnscreenControls.js';
 import { useLatestRef } from '../hooks/useLatestRef.js';
 import { usePadNavSuspend } from '../nav/PadNav.js';
 import { usePrefs } from '../prefs/PrefsContext.js';
+import { type BotPick, botsAtLevel, DEFAULT_BOT_RATING, pickedBot } from './bot-pick.js';
+import { BotPicker } from './BotPicker.js';
 import { captureSnapshot } from './capture-duel.js';
 import { ConsoleFeedPanel } from './ConsoleFeedPanel.js';
+import type { DuelKind } from './duel-kind.js';
 import { proposalCap } from './duel-protocol.js';
 import type { DuelRealtime } from './duel-realtime.js';
 import { useDuelRecovery } from './duel-recovery.js';
@@ -49,6 +52,7 @@ import { nameplateAccentToken, usePlayerNameplate } from './usePlayerCountry.js'
 const BACKGROUND_NOTICE_MIN_MS = 1500;
 
 export interface DuelPlayProps {
+  kind?: DuelKind;
   db: DuelDb;
   realtime: DuelRealtime;
   userId: string;
@@ -57,7 +61,6 @@ export interface DuelPlayProps {
   isAnonymous?: boolean;
   /** False for guests. It only hides the ranked queue. */
   ranked?: boolean;
-  friendly?: boolean;
   initialChallenge?: {
     token: string;
     level: number;
@@ -65,7 +68,7 @@ export interface DuelPlayProps {
     cap: number | null;
     format: DuelFormat;
   } | null;
-  onLiveMatch?: (live: { matchId: string; leave: () => void } | null) => void;
+  onLiveMatch?: (live: { matchId: string; rated: boolean; leave: () => void } | null) => void;
   onOpenConsole?: () => void;
   /** They just set up their console, so start with it picked. */
   consoleHandoff?: boolean;
@@ -93,6 +96,7 @@ function snapshotFor(ui: DuelSessionState, side: 'me' | 'opp'): NesGameSnapshot 
 }
 
 export function DuelPlay({
+  kind = 'ranked',
   db,
   realtime,
   userId,
@@ -100,7 +104,6 @@ export function DuelPlay({
   tags = [],
   isAnonymous = false,
   ranked = true,
-  friendly = false,
   initialChallenge = null,
   onLiveMatch,
   onOpenConsole,
@@ -130,17 +133,35 @@ export function DuelPlay({
   const lockedLevels = useMemo(() => lockedRankedLevels(myDuelRating), [myDuelRating]);
   // Go back to 18 if the level they picked isn't open to them.
   useEffect(() => {
-    if (friendly) return;
+    if (kind !== 'ranked') return;
     if (!RANKED_START_LEVELS.includes(startLevel) || lockedLevels.has(startLevel)) {
       setStartLevel(18);
     }
-  }, [friendly, startLevel, lockedLevels]);
+  }, [kind, startLevel, lockedLevels]);
   const [allowBots, setAllowBots] = useState(true);
-  // The friendly's best-of pick.
-  const [friendlyFormat, setFriendlyFormat] = useState<DuelFormat>('bo1');
+  const [format, setFormat] = useState<DuelFormat>('bo1');
   const [palChallenge, setPalChallenge] = useState(false);
   // 'dks' stops the game at 39, or 29 on PAL.
   const [capChallenge, setCapChallenge] = useState<'none' | 'dks'>('none');
+  const [bots, setBots] = useState<BotPersonaRecord[]>([]);
+  useEffect(() => {
+    if (kind !== 'bot') return;
+    let live = true;
+    void db.listBotPersonas().then(
+      (all) => live && setBots(all),
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, [db, kind]);
+  const [botPick, setBotPick] = useState<BotPick | null>(null);
+  const levelBots = useMemo(() => botsAtLevel(bots, startLevel), [bots, startLevel]);
+  // Start with someone near their own rating.
+  const bot = pickedBot(
+    levelBots,
+    botPick ?? { key: null, rating: myDuelRating?.rating ?? DEFAULT_BOT_RATING },
+  );
   const [ui, setUi] = useState<DuelSessionState | null>(null);
   const oppId = ui?.opponent && !ui.oppIsBot ? ui.opponent.userId : null;
   const myCard = useCallingCardData(db, userId);
@@ -194,6 +215,7 @@ export function DuelPlay({
   const begin = (
     mode:
       | { kind: 'ranked' }
+      | { kind: 'bot'; botKey: string; level: number; format: DuelFormat }
       | {
           kind: 'challenge';
           token: string;
@@ -228,6 +250,8 @@ export function DuelPlay({
     session.subscribe(() => setUi(session.state()));
     if (mode.kind === 'ranked') {
       void session.join(startLevel, { allowBots, rematchBotKey: options.rematchBotKey });
+    } else if (mode.kind === 'bot') {
+      void session.playBot(mode.level, { botKey: mode.botKey, format: mode.format });
     } else {
       void session.joinChallenge(mode.token, mode.level, {
         pal,
@@ -270,14 +294,14 @@ export function DuelPlay({
   const startChallenge = () => {
     const token = crypto.randomUUID().slice(0, 13);
     const cap = capChallenge === 'dks' ? (palChallenge ? 29 : 39) : null;
-    setChallengeLink(challengeShareUrl(token, startLevel, palChallenge, cap, friendlyFormat));
+    setChallengeLink(challengeShareUrl(token, startLevel, palChallenge, cap, format));
     begin({
       kind: 'challenge',
       token,
       level: startLevel,
       pal: palChallenge,
       cap,
-      format: friendlyFormat,
+      format,
     });
   };
 
@@ -391,7 +415,13 @@ export function DuelPlay({
   useEffect(() => {
     if (!onLiveMatch) return;
     onLiveMatch(
-      liveNow && liveMatchId ? { matchId: liveMatchId, leave: () => liveLeaveRef.current() } : null,
+      liveNow && liveMatchId
+        ? {
+            matchId: liveMatchId,
+            rated: ui?.match?.rated !== false,
+            leave: () => liveLeaveRef.current(),
+          }
+        : null,
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [liveNow, liveMatchId]);
@@ -399,8 +429,8 @@ export function DuelPlay({
   // eslint-disable-next-line react-hooks/exhaustive-deps -- onLiveMatch is read fresh from the closure on purpose: listing it would re-subscribe the realtime channel on parent re-renders.
   useEffect(() => () => onLiveMatch?.(null), []);
 
-  // The pregame boundary for DuelView's shared card.
-  const pregame = !ui || ui.phase === 'idle' || ui.phase === 'queued' || ui.phase === 'error';
+  // Everything before the boards goes in DuelView's card.
+  const pregame = !ui || ['idle', 'queued', 'starting', 'error'].includes(ui.phase);
   useLayoutEffect(() => {
     onPregameChange?.(pregame);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -426,13 +456,14 @@ export function DuelPlay({
   }, [revealNow, revealDone, verdictOutcome]);
 
   // Stays on the page between games so the video doesn't restart.
-  const feedPanel = (
-    <ConsoleFeedPanel consoleMode={consoleMode} video={video} captureCalReady={captureCalReady} />
-  );
+  const feedPanel = consoleMode ? (
+    <ConsoleFeedPanel video={video} captureCalReady={captureCalReady} />
+  ) : null;
 
   if (!ui) {
     return (
       <DuelQueueForm
+        kind={kind}
         abandonNotice={abandonNotice}
         onDismissAbandonNotice={recovery.dismissAbandonNotice}
         resumable={resumable}
@@ -450,18 +481,30 @@ export function DuelPlay({
         onConsoleModeChange={setConsoleMode}
         isAnonymous={isAnonymous}
         onOpenConsole={onOpenConsole}
-        friendlyFormat={friendlyFormat}
-        onFriendlyFormatChange={setFriendlyFormat}
+        format={format}
+        onFormatChange={setFormat}
         allowBots={allowBots}
         onAllowBotsChange={setAllowBots}
-        palChallenge={palChallenge}
-        onPalChallengeChange={setPalChallenge}
-        capChallenge={capChallenge}
-        onCapChallengeChange={setCapChallenge}
-        friendly={friendly}
+        pal={palChallenge}
+        onPalChange={setPalChallenge}
+        cap={capChallenge}
+        onCapChange={setCapChallenge}
         ranked={ranked}
-        onFindMatch={() => begin({ kind: 'ranked' })}
-        onStartChallenge={startChallenge}
+        botPicker={
+          <BotPicker
+            db={db}
+            bots={levelBots}
+            bot={bot}
+            startLevel={startLevel}
+            onPick={(picked) => setBotPick({ key: picked.key, rating: picked.rating })}
+          />
+        }
+        botReady={bot !== null}
+        onStart={() => {
+          if (kind === 'friend') startChallenge();
+          else if (kind === 'ranked') begin({ kind: 'ranked' });
+          else if (bot) begin({ kind: 'bot', botKey: bot.key, level: startLevel, format });
+        }}
         feedPanel={feedPanel}
       />
     );
@@ -474,6 +517,7 @@ export function DuelPlay({
   if (ui.phase === 'idle' || ui.phase === 'queued') {
     return (
       <DuelQueuedScreen
+        kind={kind}
         ui={ui}
         challengeLink={challengeLink}
         rematchUsername={rematchUsername}
@@ -522,7 +566,12 @@ export function DuelPlay({
   const rematch = (botKey: string) => {
     void sessionRef.current?.leave();
     sessionRef.current = null;
-    begin({ kind: 'ranked' }, { rematchBotKey: botKey });
+    const last = ui.match;
+    if (last && !last.rated) {
+      begin({ kind: 'bot', botKey, level: last.startLevel, format: last.format ?? 'bo1' });
+    } else {
+      begin({ kind: 'ranked' }, { rematchBotKey: botKey });
+    }
   };
 
   // They pick again on a private channel, with the same rules and a new seed.

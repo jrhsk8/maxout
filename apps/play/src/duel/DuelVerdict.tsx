@@ -153,7 +153,7 @@ export function DuelVerdictBanner({
         </button>
       ) : null}
       <button type="button" className="cta-ghost" data-pad-back onClick={onReset}>
-        {duelCopy.backToQueue}
+        {ui.oppIsBot && ui.match?.rated === false ? duelCopy.back : duelCopy.backToQueue}
       </button>
     </div>
   );

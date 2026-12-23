@@ -49,7 +49,7 @@ export const aboutCopy = {
           post: '. Every game counts toward your rating. You need an account and a username.',
         },
         "If nobody close to your rating is around, you'll get a bot after about 15 seconds. Bots are always marked BOT, and a game against one counts the same as a game against a person. You can turn them off when you queue.",
-        "To play a friend, send them a link from the Friendly tab. It won't change your rating, and they don't need an account.",
+        'The Friend tab gives you a link to send someone, and the Bot tab lets you pick any bot. Neither changes your rating or needs an account.',
       ],
     },
     {
@@ -98,7 +98,7 @@ export const aboutCopy = {
       id: 'accounts',
       title: 'Accounts',
       paras: [
-        "You can play Solo and puzzles, play a friend, and watch matches without signing up. You need an account for Ranked, Drill, Review misses and History. If you sign up later, everything you've done on this device comes with you.",
+        "You can play Solo and puzzles, play a friend or a bot, and watch matches without signing up. You need an account for Ranked, Drill, Review misses and History. If you sign up later, everything you've done on this device comes with you.",
       ],
     },
     {

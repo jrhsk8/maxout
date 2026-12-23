@@ -10,6 +10,7 @@ import { rpcRow, rpcRows, throwIfDbError } from './db-errors.js';
 import { createDuelIdentityAccess, type DuelIdentityAccess } from './duel-identity.js';
 import { parseDuelFormat } from './duel-set.js';
 import { gunzipText, gzipText } from './gz.js';
+import { batchedConcat } from './pagination.js';
 import type { PlayerDuelRecordRpcRow, PlayerDuelRecordsRpcRow } from './row-types.js';
 import type {
   DuelConfig,
@@ -150,6 +151,7 @@ export interface DuelAccess extends DuelIdentityAccess {
   ): Promise<void>;
   /** This player's duel matches, newest first, with submitted results joined. */
   getUserDuelMatches(userId: string, limit?: number): Promise<DuelMatchRecord[]>;
+  /** Newest first, without the replays. */
   getBotDuelMatches(botKey: string, limit?: number): Promise<DuelMatchRecord[]>;
   getPlayerDuelRecord(userId: string): Promise<PlayerDuelRecord>;
   getRecentDuelSeeds(userId: string, limit?: number): Promise<string[]>;
@@ -434,7 +436,7 @@ export function createDuelAccess(client: SupabaseClient<Database>): DuelAccess {
     return toMatchRecords(data ?? []);
   }
 
-  async function getBotDuelMatches(botKey: string, limit = 50): Promise<DuelMatchRecord[]> {
+  async function getBotDuelMatches(botKey: string, limit = 1000): Promise<DuelMatchRecord[]> {
     const { data, error } = await client
       .from('duel_matches')
       .select('*')
@@ -442,7 +444,26 @@ export function createDuelAccess(client: SupabaseClient<Database>): DuelAccess {
       .order('created_at', { ascending: false })
       .limit(limit);
     throwIfDbError('getBotDuelMatches', error);
-    return toMatchRecords(data ?? []);
+    const matches = (data ?? []).map(rowToDuelMatch);
+    // Replays are big, so leave them out of the list.
+    const rows = await batchedConcat(
+      matches.map((m) => m.id),
+      async (ids) => {
+        const results = await client
+          .from('duel_results')
+          .select(
+            'match_id, user_id, score, lines, level, end_reason, source, verified_opponent, rating_after, created_at',
+          )
+          .in('match_id', ids);
+        throwIfDbError('getBotDuelMatches results', results.error);
+        return (results.data ?? []) as DuelResultRow[];
+      },
+    );
+    const results = await Promise.all(rows.map(rowToDuelResult));
+    return matches.map((match) => ({
+      match,
+      results: results.filter((r) => r.matchId === match.id),
+    }));
   }
 
   async function getPlayerDuelRecord(userId: string): Promise<PlayerDuelRecord> {

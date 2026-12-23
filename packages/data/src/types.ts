@@ -579,6 +579,24 @@ export interface PuzzleLeaderboardSelf {
 
 export type BotGameEndReason = 'topout' | 'capped' | 'maxframes';
 
+/** The settings a bot plays with. `player-model.ts` in the generator says what each one does. */
+export interface BotParams {
+  speed?: { das?: boolean; tapFrames?: number; reactionFrames?: readonly [number, number] };
+  quirks?: {
+    quickTap?: boolean;
+    centerWell?: boolean;
+    burnShy?: boolean;
+    tallStacker?: boolean;
+    hesitator?: boolean;
+    leftLean?: boolean;
+    pureTetris?: unknown;
+  };
+  baseErrorRate?: number;
+  tuckSkill?: number;
+  recoveryFactor?: number;
+  perGameVolatility?: number;
+}
+
 export interface BotPersonaRecord extends Glicko {
   key: string;
   name: string;
@@ -592,6 +610,7 @@ export interface BotPersonaRecord extends Glicko {
   avatarLevel: number | null;
   /** The rating it started with. We compare `rating` to it. */
   anchorRating: number | null;
+  params?: BotParams;
 }
 
 export interface BotGameRecord {
@@ -613,7 +632,13 @@ export type BotGameMeta = Omit<BotGameRecord, 'inputsGz'>;
 
 export interface NewBotPersona extends Omit<
   BotPersonaRecord,
-  'homeLevels' | 'country' | 'avatarPiece' | 'avatarRotation' | 'avatarLevel' | 'anchorRating'
+  | 'homeLevels'
+  | 'country'
+  | 'avatarPiece'
+  | 'avatarRotation'
+  | 'avatarLevel'
+  | 'anchorRating'
+  | 'params'
 > {
   homeLevels: readonly number[];
   params: unknown;

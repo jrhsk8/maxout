@@ -3,10 +3,11 @@
 import { type ReactNode } from 'react';
 
 import { duelCopy } from '../../copy/duel.js';
-import { MODE_WORDS } from '../../copy/shared.js';
+import type { DuelKind } from '../duel-kind.js';
 import type { DuelSessionState } from '../duel-session.js';
 
 export interface DuelQueuedScreenProps {
+  kind: DuelKind;
   ui: DuelSessionState;
   challengeLink: string | null;
   rematchUsername: string | null;
@@ -17,6 +18,7 @@ export interface DuelQueuedScreenProps {
 }
 
 export function DuelQueuedScreen({
+  kind,
   ui,
   challengeLink,
   rematchUsername,
@@ -25,10 +27,11 @@ export function DuelQueuedScreen({
   onReset,
   feedPanel,
 }: DuelQueuedScreenProps) {
+  // Only there until the bot's game loads.
+  if (kind === 'bot' && rematchUsername === null) return <p>{duelCopy.loadingMatch}</p>;
   return (
-    <div data-testid="duel-queued" className="duel-page">
+    <div data-testid="duel-queued" className="duel-setup">
       <div className="screen-heading">
-        <div className="screen-kicker">{MODE_WORDS.ranked}</div>
         <h1 className="screen-title">
           {rematchUsername !== null
             ? duelCopy.rematchWaitingTitle
@@ -75,17 +78,13 @@ export function DuelQueuedScreen({
               : duelCopy.firstAloneNoBots}
         </div>
       )}
-      <div className="duel-setup-grid">
-        <div className="duel-setup-col">
-          <div className="duel-actions">
-            <button type="button" className="cta-ghost" onClick={onReset}>
-              {challengeLink || rematchUsername !== null
-                ? duelCopy.cancelChallengeButton
-                : duelCopy.leaveQueueButton}
-            </button>
-          </div>
-        </div>
-        {feedPanel}
+      {feedPanel}
+      <div className="duel-actions">
+        <button type="button" className="cta-ghost" onClick={onReset}>
+          {challengeLink || rematchUsername !== null
+            ? duelCopy.cancelChallengeButton
+            : duelCopy.leaveQueueButton}
+        </button>
       </div>
     </div>
   );

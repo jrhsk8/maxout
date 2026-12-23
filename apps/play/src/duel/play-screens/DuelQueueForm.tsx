@@ -1,19 +1,45 @@
-/** The form for finding a match or challenging a friend. */
+/** The form for finding a match, challenging a friend or playing a bot. */
 
-import { type ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import type { DuelFormat } from '@trainer/data';
 
 import { duelCopy } from '../../copy/duel.js';
-import { MODE_WORDS } from '../../copy/shared.js';
+import { LevelPicker } from '../../game/LevelPicker.js';
+import type { DuelKind } from '../duel-kind.js';
 import type { SavedBotMatch } from '../duel-session.js';
 import { OptionPills } from '../OptionPills.js';
 import { RANKED_START_LEVELS } from '../ranked-levels.js';
 
-/** Friendly start levels: any level 0-19. */
-const FRIENDLY_START_LEVELS = Array.from({ length: 20 }, (_, i) => i);
+const FRIEND_START_LEVELS = Array.from({ length: 20 }, (_, i) => i);
+
+const FORMATS = [
+  { id: 'bo1', title: duelCopy.singleGameTitle },
+  { id: 'bo3', title: duelCopy.bestOf3Title },
+  { id: 'bo5', title: duelCopy.bestOf5Title },
+  { id: 'bo7', title: duelCopy.bestOf7Title },
+];
+
+const HEADINGS: Record<DuelKind, { title: string; lead: string; start: string }> = {
+  ranked: {
+    title: duelCopy.findMatchTitle,
+    lead: duelCopy.rankedLead,
+    start: duelCopy.findMatchButton,
+  },
+  friend: {
+    title: duelCopy.challengeAFriendTitle,
+    lead: duelCopy.friendLead,
+    start: duelCopy.getLinkButton,
+  },
+  bot: {
+    title: duelCopy.playBotTitle,
+    lead: duelCopy.botLead,
+    start: duelCopy.startMatchButton,
+  },
+};
 
 export interface DuelQueueFormProps {
+  kind: DuelKind;
   abandonNotice: string | null;
   onDismissAbandonNotice: () => void;
   resumable: SavedBotMatch | null;
@@ -30,22 +56,25 @@ export interface DuelQueueFormProps {
   /** Guests can't use a console, so don't show it. */
   isAnonymous: boolean;
   onOpenConsole?: () => void;
-  friendlyFormat: DuelFormat;
-  onFriendlyFormatChange: (format: DuelFormat) => void;
+  format: DuelFormat;
+  onFormatChange: (format: DuelFormat) => void;
   allowBots: boolean;
   onAllowBotsChange: (allowBots: boolean) => void;
-  palChallenge: boolean;
-  onPalChallengeChange: (pal: boolean) => void;
-  capChallenge: 'none' | 'dks';
-  onCapChallengeChange: (cap: 'none' | 'dks') => void;
-  friendly: boolean;
+  pal: boolean;
+  onPalChange: (pal: boolean) => void;
+  cap: 'none' | 'dks';
+  onCapChange: (cap: 'none' | 'dks') => void;
+  /** False until they have a username. */
   ranked: boolean;
-  onFindMatch: () => void;
-  onStartChallenge: () => void;
+  /** The bot tab's slider. */
+  botPicker: ReactNode;
+  botReady: boolean;
+  onStart: () => void;
   feedPanel: ReactNode;
 }
 
 export function DuelQueueForm({
+  kind,
   abandonNotice,
   onDismissAbandonNotice,
   resumable,
@@ -60,22 +89,30 @@ export function DuelQueueForm({
   onConsoleModeChange,
   isAnonymous,
   onOpenConsole,
-  friendlyFormat,
-  onFriendlyFormatChange,
+  format,
+  onFormatChange,
   allowBots,
   onAllowBotsChange,
-  palChallenge,
-  onPalChallengeChange,
-  capChallenge,
-  onCapChallengeChange,
-  friendly,
+  pal,
+  onPalChange,
+  cap,
+  onCapChange,
   ranked,
-  onFindMatch,
-  onStartChallenge,
+  botPicker,
+  botReady,
+  onStart,
   feedPanel,
 }: DuelQueueFormProps) {
+  const [otherLevelOpen, setOtherLevelOpen] = useState(false);
+  const heading = HEADINGS[kind];
+  const consoleReady = captureCalReady && videoActive;
+  const blocked =
+    (consoleMode && !consoleReady) ||
+    (kind === 'ranked' && !ranked) ||
+    (kind === 'friend' && pal && consoleMode) ||
+    (kind === 'bot' && !botReady);
   return (
-    <div data-testid="duel-queue-form" className="duel-page">
+    <div data-testid="duel-queue-form" className="duel-setup">
       {abandonNotice ? (
         <div data-testid="duel-abandon-notice" className="notice notice-warn">
           <p>{abandonNotice}</p>
@@ -123,200 +160,134 @@ export function DuelQueueForm({
       ) : null}
 
       <div className="screen-heading">
-        <div className="screen-kicker">{friendly ? duelCopy.tabFriendly : MODE_WORDS.ranked}</div>
-        <h1 className="screen-title">
-          {friendly ? duelCopy.friendlyTitle : duelCopy.findMatchTitle}
-        </h1>
+        <h1 className="screen-title">{heading.title}</h1>
+        <p className="duel-lead">{heading.lead}</p>
       </div>
 
-      {friendly ? (
-        <div className="info-banner">{duelCopy.friendlyBanner}</div>
+      <div>
+        <LevelPicker
+          label={duelCopy.startLevelLabel}
+          levels={RANKED_START_LEVELS}
+          value={startLevel}
+          onChange={onStartLevelChange}
+          locked={
+            kind === 'ranked'
+              ? new Map([...lockedLevels].map(([level, at]) => [level, duelCopy.levelLocked(at)]))
+              : undefined
+          }
+          other={
+            kind === 'friend'
+              ? {
+                  label: duelCopy.otherLevelButton,
+                  levels: FRIEND_START_LEVELS,
+                  open: otherLevelOpen,
+                  onOpenChange: setOtherLevelOpen,
+                }
+              : undefined
+          }
+        />
+        {kind === 'ranked' && lockedLevels.size > 0 ? (
+          <div data-testid="duel-level-lock-note" className="option-pills-hint">
+            {duelCopy.levelLockNote}
+          </div>
+        ) : null}
+      </div>
+
+      {kind === 'bot' ? botPicker : null}
+
+      {kind === 'ranked' ? (
+        <div
+          data-testid="duel-opponent-pref"
+          role="radiogroup"
+          aria-label={duelCopy.opponentsLabel}
+        >
+          <div className="field-label">{duelCopy.opponentsLabel}</div>
+          <OptionPills
+            options={[
+              { id: 'bots', title: duelCopy.humansAndBotsTitle, desc: duelCopy.humansAndBotsDesc },
+              { id: 'humans', title: duelCopy.humansOnlyTitle },
+            ]}
+            selectedId={allowBots ? 'bots' : 'humans'}
+            onSelect={(id) => onAllowBotsChange(id === 'bots')}
+          />
+        </div>
       ) : (
-        <div className="info-banner">
-          {duelCopy.infoBannerPrefix}
-          <span className="info-banner-strong">{duelCopy.infoBannerStrong}</span>
-          {duelCopy.infoBannerSuffix}
+        // Ranked is always one game.
+        <div data-testid="duel-format" role="radiogroup" aria-label={duelCopy.formatLabel}>
+          <div className="field-label">{duelCopy.formatLabel}</div>
+          <OptionPills
+            options={FORMATS}
+            selectedId={format}
+            onSelect={(id) => onFormatChange(id as DuelFormat)}
+          />
         </div>
       )}
 
-      <div className="duel-setup-grid">
-        <div className="duel-setup-col">
-          {isAnonymous ? null : (
-            <div data-testid="duel-play-on" role="radiogroup" aria-label={duelCopy.playOnLabel}>
-              <div className="field-label">{duelCopy.playOnLabel}</div>
-              <OptionPills
-                options={[
-                  { id: 'clone', title: duelCopy.inBrowserTitle, desc: duelCopy.inBrowserDesc },
-                  {
-                    id: 'console',
-                    title: duelCopy.fromConsoleTitle,
-                    desc:
-                      captureCalReady && videoActive
-                        ? duelCopy.fromConsoleReadyDesc
-                        : duelCopy.fromConsoleDesc,
-                  },
-                ]}
-                selectedId={consoleMode ? 'console' : 'clone'}
-                // Only leave the page if the console isn't set up yet.
-                onSelect={(id) =>
-                  id === 'console'
-                    ? captureCalReady && videoActive
-                      ? onConsoleModeChange(true)
-                      : onOpenConsole?.()
-                    : onConsoleModeChange(false)
-                }
-              />
-            </div>
-          )}
-
-          <div>
-            <div className="field-label">{duelCopy.startLevelLabel}</div>
-            <select
-              className="duel-select"
-              aria-label={duelCopy.startLevelLabel}
-              value={startLevel}
-              onChange={(e) => onStartLevelChange(Number(e.target.value))}
-            >
-              {(friendly ? FRIENDLY_START_LEVELS : RANKED_START_LEVELS).map((level) => {
-                const closedAt = friendly ? undefined : lockedLevels.get(level);
-                return (
-                  <option key={level} value={level} disabled={closedAt !== undefined}>
-                    {closedAt !== undefined
-                      ? duelCopy.levelLockedOption(level, closedAt)
-                      : duelCopy.levelOption(level)}
-                  </option>
-                );
-              })}
-            </select>
-            {!friendly && lockedLevels.size > 0 ? (
-              <div data-testid="duel-level-lock-note" className="option-pills-hint">
-                {duelCopy.levelLockNote}
-              </div>
-            ) : null}
+      {kind === 'friend' ? (
+        <>
+          <div data-testid="duel-game-type" role="radiogroup" aria-label={duelCopy.gameTypeLabel}>
+            <div className="field-label">{duelCopy.gameTypeLabel}</div>
+            <OptionPills
+              options={[
+                { id: 'ntsc', title: duelCopy.ntscGameTitle },
+                { id: 'pal', title: duelCopy.palGameTitle },
+              ]}
+              selectedId={pal ? 'pal' : 'ntsc'}
+              onSelect={(id) => onPalChange(id === 'pal')}
+            />
           </div>
+          {/* 39, or 29 on PAL, or no limit. */}
+          <div data-testid="duel-cap" role="radiogroup" aria-label={duelCopy.capLabel}>
+            <div className="field-label">{duelCopy.capLabel}</div>
+            <OptionPills
+              options={[
+                { id: 'none', title: pal ? duelCopy.capNoneTitle : duelCopy.capKillscreenTitle },
+                { id: 'dks', title: pal ? duelCopy.cap29Title : duelCopy.cap39Title },
+              ]}
+              selectedId={cap}
+              onSelect={(id) => onCapChange(id as 'none' | 'dks')}
+            />
+          </div>
+        </>
+      ) : null}
 
-          {friendly ? (
-            <>
-              {/* Bo7 is only in friendlies. There's no "any", because the link decides for both
-                  of you. */}
-              <div
-                data-testid="duel-friendly-format"
-                role="radiogroup"
-                aria-label={duelCopy.formatLabel}
-              >
-                <div className="field-label">{duelCopy.formatLabel}</div>
-                <OptionPills
-                  options={[
-                    { id: 'bo1', title: duelCopy.singleGameTitle, desc: duelCopy.singleGameDesc },
-                    { id: 'bo3', title: duelCopy.bestOf3Title, desc: duelCopy.bestOf3Desc },
-                    { id: 'bo5', title: duelCopy.bestOf5Title, desc: duelCopy.bestOf5Desc },
-                    { id: 'bo7', title: duelCopy.bestOf7Title, desc: duelCopy.bestOf7Desc },
-                  ]}
-                  selectedId={friendlyFormat}
-                  onSelect={(id) => onFriendlyFormatChange(id as DuelFormat)}
-                />
-              </div>
-
-              <div
-                data-testid="duel-game-type"
-                role="radiogroup"
-                aria-label={duelCopy.gameTypeLabel}
-              >
-                <div className="field-label">{duelCopy.gameTypeLabel}</div>
-                <OptionPills
-                  options={[
-                    { id: 'ntsc', title: duelCopy.ntscGameTitle, desc: duelCopy.ntscGameDesc },
-                    { id: 'pal', title: duelCopy.palGameTitle, desc: duelCopy.palGameDesc },
-                  ]}
-                  selectedId={palChallenge ? 'pal' : 'ntsc'}
-                  onSelect={(id) => onPalChallengeChange(id === 'pal')}
-                />
-              </div>
-
-              {/* 39, or 29 on PAL, or no limit. */}
-              <div data-testid="duel-cap" role="radiogroup" aria-label={duelCopy.capLabel}>
-                <div className="field-label">{duelCopy.capLabel}</div>
-                <OptionPills
-                  options={[
-                    {
-                      id: 'none',
-                      title: duelCopy.capNoneTitle,
-                      desc: palChallenge ? duelCopy.capNoneDescPal : duelCopy.capNoneDesc,
-                    },
-                    {
-                      id: 'dks',
-                      title: palChallenge ? duelCopy.cap29Title : duelCopy.cap39Title,
-                      desc: palChallenge ? duelCopy.cap29Desc : duelCopy.cap39Desc,
-                    },
-                  ]}
-                  selectedId={capChallenge}
-                  onSelect={(id) => onCapChallengeChange(id as 'none' | 'dks')}
-                />
-              </div>
-
-              <div className="duel-actions">
-                <button
-                  type="button"
-                  className="cta-primary"
-                  data-pad-start
-                  onClick={onStartChallenge}
-                  disabled={
-                    (palChallenge && consoleMode) ||
-                    (consoleMode && !(captureCalReady && videoActive))
-                  }
-                >
-                  {duelCopy.challengeFriendButton}
-                </button>
-              </div>
-              {palChallenge && consoleMode ? (
-                <p className="muted">{duelCopy.palNoConsoleHint}</p>
-              ) : null}
-            </>
-          ) : (
-            <>
-              {/* Ranked is always one game. */}
-              <div
-                data-testid="duel-opponent-pref"
-                role="radiogroup"
-                aria-label={duelCopy.opponentsLabel}
-              >
-                <div className="field-label">{duelCopy.opponentsLabel}</div>
-                <OptionPills
-                  options={[
-                    {
-                      id: 'bots',
-                      title: duelCopy.humansAndBotsTitle,
-                      desc: duelCopy.humansAndBotsDesc,
-                    },
-                    {
-                      id: 'humans',
-                      title: duelCopy.humansOnlyTitle,
-                      desc: duelCopy.humansOnlyDesc,
-                    },
-                  ]}
-                  selectedId={allowBots ? 'bots' : 'humans'}
-                  onSelect={(id) => onAllowBotsChange(id === 'bots')}
-                />
-              </div>
-
-              <div className="duel-actions">
-                <button
-                  type="button"
-                  className="cta-primary"
-                  data-pad-start
-                  onClick={onFindMatch}
-                  disabled={!ranked || (consoleMode && !(captureCalReady && videoActive))}
-                >
-                  {duelCopy.findMatchButton}
-                </button>
-              </div>
-              {!ranked ? <p className="muted">{duelCopy.rankedGateHint}</p> : null}
-            </>
-          )}
+      {isAnonymous ? null : (
+        <div data-testid="duel-play-on" role="radiogroup" aria-label={duelCopy.playOnLabel}>
+          <div className="field-label">{duelCopy.playOnLabel}</div>
+          <OptionPills
+            options={[
+              { id: 'clone', title: duelCopy.inBrowserTitle },
+              { id: 'console', title: duelCopy.fromConsoleTitle },
+            ]}
+            selectedId={consoleMode ? 'console' : 'clone'}
+            // Only leave the page if the console isn't set up yet.
+            onSelect={(id) =>
+              id === 'console'
+                ? consoleReady
+                  ? onConsoleModeChange(true)
+                  : onOpenConsole?.()
+                : onConsoleModeChange(false)
+            }
+          />
         </div>
+      )}
+      {feedPanel}
 
-        {feedPanel}
+      <div className="duel-actions">
+        <button
+          type="button"
+          className="cta-primary"
+          data-pad-start
+          onClick={onStart}
+          disabled={blocked}
+        >
+          {heading.start}
+        </button>
       </div>
+      {kind === 'ranked' && !ranked ? <p className="muted">{duelCopy.rankedGateHint}</p> : null}
+      {kind === 'friend' && pal && consoleMode ? (
+        <p className="muted">{duelCopy.palNoConsoleHint}</p>
+      ) : null}
     </div>
   );
 }

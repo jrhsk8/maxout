@@ -5,7 +5,8 @@ import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 export interface PillOption {
   id: string;
   title: string;
-  desc: string;
+  /** Leave it out when the title says it all. */
+  desc?: string;
   disabled?: boolean;
 }
 
@@ -60,10 +61,13 @@ export function OptionPills({ options, selectedId, onSelect, hintExtra }: Option
           />
         ) : null}
       </div>
-      <div className="option-pills-hint">
-        {active?.desc}
-        {hintExtra}
-      </div>
+      {/* If any of them has one, keep the space so nothing moves. */}
+      {hintExtra || options.some((o) => o.desc) ? (
+        <div className="option-pills-hint">
+          {active?.desc}
+          {hintExtra}
+        </div>
+      ) : null}
     </div>
   );
 }

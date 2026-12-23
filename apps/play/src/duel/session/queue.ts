@@ -33,38 +33,42 @@ import {
 import type { DuelQueueOptions } from './types.js';
 
 export function createQueue(s: DuelCore) {
-  async function enqueue(level: number, channel: () => DuelChannel, rated: boolean): Promise<void> {
+  /** Looks up their rating and the seeds they've had. */
+  async function makeTicket(level: number, rated: boolean): Promise<QueueTicket> {
     if (s.phase !== 'idle') throw new Error('session already used');
     s.startLevel = level;
     s.ratedMode = rated;
+    const glicko = await myCurrentDuelRating(s.db, s.userId, seedDuelRating);
+    // The database won't show guests their old games.
+    s.playedSeeds = s.isAnonymous ? [] : await s.db.getRecentDuelSeeds(s.userId, PLAYED_SEED_LIMIT);
+    s.myTicket = {
+      userId: s.userId,
+      handle: s.username,
+      tags: s.myTags,
+      glicko,
+      joinedAt: s.now(),
+      recentSeeds: s.playedSeeds.slice(0, RECENT_SEED_WINDOW),
+      isAnonymous: s.isAnonymous,
+      source: s.mySource,
+      allowBots: s.allowBots,
+      format: s.queueFormat,
+    };
+    return s.myTicket;
+  }
+
+  async function enqueue(level: number, channel: () => DuelChannel, rated: boolean): Promise<void> {
+    if (s.phase !== 'idle') throw new Error('session already used');
     try {
-      const glicko = await myCurrentDuelRating(s.db, s.userId, seedDuelRating);
-      // The database won't show guests their old games.
-      s.playedSeeds = s.isAnonymous
-        ? []
-        : await s.db.getRecentDuelSeeds(s.userId, PLAYED_SEED_LIMIT);
-      const recentSeeds = s.playedSeeds.slice(0, RECENT_SEED_WINDOW);
-      s.myTicket = {
-        userId: s.userId,
-        handle: s.username,
-        tags: s.myTags,
-        glicko,
-        joinedAt: s.now(),
-        recentSeeds,
-        isAnonymous: s.isAnonymous,
-        source: s.mySource,
-        allowBots: s.allowBots,
-        format: s.queueFormat,
-      };
+      const ticket = await makeTicket(level, rated);
 
       s.queueChannelFactory = channel;
       s.queueChannel = channel();
       s.queueChannel.onSync((payloads) => void onQueueSync(payloads));
       s.queueChannel.onMessage((message) => void onQueueMessage(message));
-      await s.queueChannel.track(s.myTicket);
+      await s.queueChannel.track(ticket);
       s.phase = 'queued';
       // Count from now. The first update from the server can arrive before we're ready for it.
-      s.lastTickets = [s.myTicket];
+      s.lastTickets = [ticket];
       s.queueSize = 1;
       s.aloneSince = s.now();
       scheduleRecheck();
@@ -328,5 +332,5 @@ export function createQueue(s: DuelCore) {
     await s.queueChannel.track(s.myTicket);
   }
 
-  return { join, joinChallenge };
+  return { join, joinChallenge, makeTicket };
 }

@@ -53,24 +53,27 @@ function renderView(initial: Parameters<typeof DuelView>[0]['initial'] = null) {
   );
 }
 
-describe('the Friendly tab', () => {
-  it('adds Friendly between Play and Watch, and the ranked form loses the challenge options', async () => {
+describe('the Friend tab', () => {
+  it('has its own tab, and the ranked form has none of its options', async () => {
     renderView();
     await waitFor(() => expect(screen.getByRole('button', { name: 'Find match' })).toBeEnabled());
     const tabs = within(screen.getByRole('navigation', { name: 'duel sections' }));
-    expect(
-      [tabs.getByText('Play'), tabs.getByText('Friendly'), tabs.getByText('Watch')].length,
-    ).toBe(3);
-    expect(screen.queryByRole('button', { name: 'Challenge a friend' })).not.toBeInTheDocument();
+    expect(tabs.getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'Ranked',
+      'Friend',
+      'Bot',
+      'Watch',
+    ]);
+    expect(screen.queryByRole('button', { name: 'Get the link' })).not.toBeInTheDocument();
     expect(screen.queryByRole('radiogroup', { name: 'Game type' })).not.toBeInTheDocument();
     expect(screen.queryByRole('radiogroup', { name: 'Level cap' })).not.toBeInTheDocument();
     expect(screen.queryByRole('radiogroup', { name: 'Format' })).not.toBeInTheDocument();
   });
 
-  it('the Friendly form carries game type, format, and cap, and the link carries the picks', async () => {
+  it('the Friend form carries game type, format, and cap, and the link carries the picks', async () => {
     renderView();
     await waitFor(() => expect(screen.getByRole('button', { name: 'Find match' })).toBeEnabled());
-    await userEvent.click(screen.getByRole('button', { name: 'Friendly' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Friend' }));
 
     expect(screen.getByRole('radiogroup', { name: 'Game type' })).toBeInTheDocument();
     expect(screen.getByRole('radiogroup', { name: 'Format' })).toBeInTheDocument();
@@ -80,7 +83,7 @@ describe('the Friendly tab', () => {
 
     await userEvent.click(screen.getByRole('radio', { name: /Best of 5/ }));
     await userEvent.click(screen.getByRole('radio', { name: /39 cap/ }));
-    await userEvent.click(screen.getByRole('button', { name: 'Challenge a friend' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Get the link' }));
     const link = await screen.findByTestId('duel-challenge-link');
     expect(link).toHaveTextContent('cap=39');
     expect(link).toHaveTextContent('fmt=bo5');
@@ -89,8 +92,8 @@ describe('the Friendly tab', () => {
   it('a single-game friendly link carries no fmt at all', async () => {
     renderView();
     await waitFor(() => expect(screen.getByRole('button', { name: 'Find match' })).toBeEnabled());
-    await userEvent.click(screen.getByRole('button', { name: 'Friendly' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Challenge a friend' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Friend' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Get the link' }));
     const link = await screen.findByTestId('duel-challenge-link');
     expect(link).not.toHaveTextContent('fmt=');
   });
@@ -98,21 +101,21 @@ describe('the Friendly tab', () => {
   it('a PAL friendly offers the 29 cap instead of 39, and the link carries both flags', async () => {
     renderView();
     await waitFor(() => expect(screen.getByRole('button', { name: 'Find match' })).toBeEnabled());
-    await userEvent.click(screen.getByRole('button', { name: 'Friendly' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Friend' }));
 
     await userEvent.click(screen.getByRole('radio', { name: /PAL/ }));
     // On PAL the limit is 29, not 39.
     expect(screen.queryByRole('radio', { name: /39 cap/ })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('radio', { name: /29 cap/ }));
     await userEvent.click(screen.getByRole('radio', { name: /Best of 7/ }));
-    await userEvent.click(screen.getByRole('button', { name: 'Challenge a friend' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Get the link' }));
     const link = await screen.findByTestId('duel-challenge-link');
     expect(link).toHaveTextContent('pal=1');
     expect(link).toHaveTextContent('cap=29');
     expect(link).toHaveTextContent('fmt=bo7');
   });
 
-  it('a challenge share link lands on the Friendly tab', async () => {
+  it('a challenge share link lands on the Friend tab', async () => {
     renderView({
       challenge: { token: 'tok-land1', level: 15, pal: false, cap: 39, format: 'bo3' },
       matchId: null,
@@ -120,7 +123,7 @@ describe('the Friendly tab', () => {
     });
     const tabs = await screen.findByRole('navigation', { name: 'duel sections' });
     await waitFor(() =>
-      expect(within(tabs).getByText('Friendly').closest('button')).toHaveAttribute(
+      expect(within(tabs).getByText('Friend').closest('button')).toHaveAttribute(
         'aria-current',
         'page',
       ),

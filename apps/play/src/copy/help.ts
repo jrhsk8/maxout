@@ -62,7 +62,7 @@ export const helpCopy = {
           term: 'it counts as a loss',
           post: " and your opponent gets the win. That includes closing the tab and losing your connection. Leaving before it starts doesn't count. If you both leave, nobody's rating changes.",
         },
-        'If you allow bots, you\'ll get the first person available, or a bot after about 15 seconds. Pick "Humans only" if you\'d rather wait. Challenge links are never rated, never give you a bot, and work for people without an account.',
+        'If you allow bots, you\'ll get the first person available, or a bot after about 15 seconds. Pick "Humans only" if you\'d rather wait. Challenge links are never rated, never give you a bot, and work for people without an account. The Bot tab lets you pick any bot for an unrated match.',
       ],
     },
     {

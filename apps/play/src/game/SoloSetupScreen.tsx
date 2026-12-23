@@ -8,6 +8,7 @@ import { soloCopy } from '../copy/solo.js';
 import { OptionPills } from '../duel/index.js';
 import { CountUp } from '../motion/motion.js';
 import { fmt } from '../tables/format.js';
+import { LevelPicker } from './LevelPicker.js';
 import {
   GAME_TYPE_HINT,
   GAME_TYPE_ORDER,
@@ -126,7 +127,6 @@ export function SoloSetupScreen({
     serverLevelPbs?.[startLevel] ?? localPbs[startLevel];
   const commonLevels = isPalKind ? PAL_COMMON_START_LEVELS : COMMON_START_LEVELS;
   const otherLevels = isPalKind ? PAL_START_LEVELS : START_LEVELS;
-  const otherLevel = otherLevelOpen || !commonLevels.includes(startLevel);
   const picker = GAME_TYPE_PICKERS[gameTypeKind];
 
   return (
@@ -209,51 +209,20 @@ export function SoloSetupScreen({
           </div>
         ) : null}
         <div className={consoleSelected ? 'solo-level-group is-dimmed' : 'solo-level-group'}>
-          <div className="field-label">{soloCopy.startLevelLabel}</div>
-          <div className="level-pills" role="radiogroup" aria-label={soloCopy.startLevelLabel}>
-            {commonLevels.map((level) => (
-              <button
-                key={level}
-                type="button"
-                role="radio"
-                className="level-pill"
-                aria-checked={!otherLevel && startLevel === level}
-                disabled={consoleSelected}
-                onClick={() => {
-                  setOtherLevelOpen(false);
-                  setStartLevel(level);
-                }}
-              >
-                {level}
-              </button>
-            ))}
-            <button
-              type="button"
-              role="radio"
-              className="level-pill"
-              aria-checked={otherLevel}
-              disabled={consoleSelected}
-              onClick={() => setOtherLevelOpen(true)}
-            >
-              {soloCopy.otherLevelButton}
-            </button>
-          </div>
-          {otherLevel ? (
-            <select
-              data-testid="solo-level"
-              className="duel-select solo-level-select"
-              aria-label={soloCopy.startLevelLabel}
-              disabled={consoleSelected}
-              value={startLevel}
-              onChange={(e) => setStartLevel(Number(e.target.value))}
-            >
-              {otherLevels.map((level) => (
-                <option key={level} value={level}>
-                  {level}
-                </option>
-              ))}
-            </select>
-          ) : null}
+          <LevelPicker
+            label={soloCopy.startLevelLabel}
+            levels={commonLevels}
+            value={startLevel}
+            onChange={setStartLevel}
+            disabled={consoleSelected}
+            other={{
+              label: soloCopy.otherLevelButton,
+              levels: otherLevels,
+              open: otherLevelOpen,
+              onOpenChange: setOtherLevelOpen,
+              testId: 'solo-level',
+            }}
+          />
           {consoleSelected ? (
             <div className="option-pills-hint">{soloCopy.levelFromConsoleHint}</div>
           ) : null}

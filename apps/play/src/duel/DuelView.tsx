@@ -6,10 +6,11 @@ import type { DataAccess, DuelMatchRecord, DuelSetRecord, PlayerTag } from '@tra
 import { duelOutcomeFor, duelViewerRef } from '@trainer/data';
 
 import type { AuthUser } from '../auth/index.js';
-import { accountCopy } from '../copy/account.js';
 import { duelCopy } from '../copy/duel.js';
+import { MODE_WORDS } from '../copy/shared.js';
 import { wallPitch } from '../copy/wall.js';
 import { SignUpWall } from '../nav/SignUpWall.js';
+import type { DuelKind } from './duel-kind.js';
 import { guestBlockedFromRanked } from './duel-protocol.js';
 import type { DuelRealtime } from './duel-realtime.js';
 import { DuelPlay } from './DuelPlay.js';
@@ -63,13 +64,15 @@ export interface DuelViewProps {
   /** Opens /signin; the wall's returning-player door. */
   onSignIn: () => void;
   initial?: DuelShareParams | null;
-  onLiveMatch?: (live: { matchId: string; leave: () => void } | null) => void;
+  /** Goes back to the page the replay was opened from. */
+  onReplayClose?: () => void;
+  onLiveMatch?: (live: { matchId: string; rated: boolean; leave: () => void } | null) => void;
   onOpenConsole?: () => void;
   consoleHandoff?: boolean;
   onConsoleHandoffConsumed?: () => void;
 }
 
-type Tab = 'play' | 'friendly' | 'watch';
+type Tab = DuelKind | 'watch';
 
 export function DuelView({
   db,
@@ -78,6 +81,7 @@ export function DuelView({
   onSignUp,
   onSignIn,
   initial = null,
+  onReplayClose,
   onLiveMatch,
   onOpenConsole,
   consoleHandoff,
@@ -87,8 +91,8 @@ export function DuelView({
   const [myTags, setMyTags] = useState<PlayerTag[]>([]);
   const [usernameLoaded, setUsernameLoaded] = useState(false);
   const [allowGuestRanked, setAllowGuestRanked] = useState(false);
-  // Challenge links open on the Friendly tab.
-  const [tab, setTab] = useState<Tab>(initial?.challenge ? 'friendly' : 'play');
+  // Challenge links open on the Friend tab.
+  const [pickedTab, setPickedTab] = useState<Tab | null>(initial?.challenge ? 'friend' : null);
   const [pregame, setPregame] = useState(true);
   const [replay, setReplay] = useState<DuelMatchRecord | null>(null);
   const [replayId, setReplayId] = useState<string | null>(initial?.matchId ?? null);
@@ -167,11 +171,20 @@ export function DuelView({
 
   const guest = guestBlockedFromRanked(user, { allowGuestRanked });
   const ranked = !guest && username !== null;
+  // Guests can't play ranked, so don't start them there.
+  const tab = pickedTab ?? (guest ? 'bot' : 'ranked');
   // A name for guests who are playing a friend.
   const playUsername = username ?? `guest-${user.id.slice(0, 4)}`;
 
   if (replay) {
-    return <DuelReplay record={replay} meId={user.id} db={db} onClose={() => setReplay(null)} />;
+    return (
+      <DuelReplay
+        record={replay}
+        meId={user.id}
+        db={db}
+        onClose={onReplayClose ?? (() => setReplay(null))}
+      />
+    );
   }
   if (replayId) return <p>{duelCopy.loadingMatch}</p>;
   if (theaterSet) {
@@ -199,20 +212,21 @@ export function DuelView({
   }
 
   const TABS: { tab: Tab; label: string }[] = [
-    { tab: 'play', label: duelCopy.tabPlay },
-    { tab: 'friendly', label: duelCopy.tabFriendly },
+    { tab: 'ranked', label: MODE_WORDS.ranked },
+    { tab: 'friend', label: duelCopy.tabFriend },
+    { tab: 'bot', label: duelCopy.tabBot },
     { tab: 'watch', label: duelCopy.tabWatch },
   ];
 
   const openTab = (t: Tab) => {
     // Set this now so the card doesn't disappear for a moment.
     if (t !== 'watch') setPregame(true);
-    setTab(t);
+    setPickedTab(t);
   };
 
   const body = (
     <>
-      <nav aria-label={duelCopy.sectionsLabel} className="seg-tabs">
+      <nav aria-label={duelCopy.sectionsLabel} className="seg-tabs duel-tabs">
         {TABS.map(({ tab: t, label }) => (
           <button
             key={t}
@@ -225,34 +239,12 @@ export function DuelView({
           </button>
         ))}
       </nav>
-      {tab === 'play' ? (
-        <>
-          {guest ? (
-            <GuestDuels
-              onFriendly={() => openTab('friendly')}
-              onWatch={() => openTab('watch')}
-              onSignUp={onSignUp}
-              onSignIn={onSignIn}
-            />
-          ) : (
-            <DuelPlay
-              db={db}
-              realtime={realtime}
-              userId={user.id}
-              username={playUsername}
-              tags={myTags}
-              isAnonymous={guest}
-              ranked={ranked}
-              onLiveMatch={onLiveMatch}
-              onOpenConsole={onOpenConsole}
-              consoleHandoff={consoleHandoff}
-              onConsoleHandoffConsumed={onConsoleHandoffConsumed}
-              onPregameChange={setPregame}
-            />
-          )}
-        </>
-      ) : tab === 'friendly' ? (
+      {tab === 'ranked' && guest ? (
+        <SignUpWall pitch={wallPitch.ranked} onSignUp={onSignUp} onSignIn={onSignIn} />
+      ) : tab !== 'watch' ? (
         <DuelPlay
+          key={tab}
+          kind={tab}
           db={db}
           realtime={realtime}
           userId={user.id}
@@ -260,8 +252,7 @@ export function DuelView({
           tags={myTags}
           isAnonymous={guest}
           ranked={ranked}
-          friendly
-          initialChallenge={initial?.challenge ?? null}
+          initialChallenge={tab === 'friend' ? (initial?.challenge ?? null) : null}
           onLiveMatch={onLiveMatch}
           onOpenConsole={onOpenConsole}
           consoleHandoff={consoleHandoff}
@@ -271,7 +262,6 @@ export function DuelView({
       ) : (
         <>
           <div className="screen-heading">
-            <div className="screen-kicker">{accountCopy.sectionDuels}</div>
             <h1 className="screen-title">{duelCopy.liveMatchesTitle}</h1>
           </div>
           <SpectateList realtime={realtime} bankDb={db} onWatch={setWatching} />
@@ -286,43 +276,5 @@ export function DuelView({
         {body}
       </div>
     </div>
-  );
-}
-
-function GuestDuels({
-  onFriendly,
-  onWatch,
-  onSignUp,
-  onSignIn,
-}: {
-  onFriendly: () => void;
-  onWatch: () => void;
-  onSignUp: () => void;
-  onSignIn: () => void;
-}) {
-  return (
-    <>
-      <div className="screen-heading">
-        <div className="screen-kicker">{accountCopy.sectionDuels}</div>
-        <h1 className="screen-title">{duelCopy.guestTitle}</h1>
-      </div>
-      <div className="guest-duels" data-testid="guest-duels">
-        <section className="panel">
-          <h2>{duelCopy.guestFriendlyTitle}</h2>
-          <p className="muted">{duelCopy.guestFriendlyBody}</p>
-          <button type="button" className="cta-primary" onClick={onFriendly}>
-            {duelCopy.guestFriendlyButton}
-          </button>
-        </section>
-        <section className="panel">
-          <h2>{duelCopy.guestWatchTitle}</h2>
-          <p className="muted">{duelCopy.guestWatchBody}</p>
-          <button type="button" className="cta-ghost" onClick={onWatch}>
-            {duelCopy.guestWatchButton}
-          </button>
-        </section>
-      </div>
-      <SignUpWall pitch={wallPitch.ranked} onSignUp={onSignUp} onSignIn={onSignIn} />
-    </>
   );
 }

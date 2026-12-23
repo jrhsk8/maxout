@@ -42,9 +42,11 @@ export function DuelStartingScreen({
     return () => clearTimeout(timer);
   }, [showReveal]);
   return (
-    <div data-testid="duel-starting" className="duel-page">
+    <div data-testid="duel-starting" className="duel-page duel-starting">
       <div className="screen-heading">
-        <div className="screen-kicker">{MODE_WORDS.ranked}</div>
+        <div className="screen-kicker">
+          {ui.match?.rated === false ? duelCopy.unratedKicker : MODE_WORDS.ranked}
+        </div>
         <h1 className="screen-title">{duelCopy.matchedVs(ui.opponent?.username)}</h1>
       </div>
       {showReveal ? (
@@ -131,7 +133,8 @@ export function DuelStartingScreen({
           >
             {duelCopy.readyButton}
           </button>
-          <p className="muted">{duelCopy.countdownHint}</p>
+          {/* A bot is always ready. */}
+          {ui.oppIsBot ? null : <p className="muted">{duelCopy.countdownHint}</p>}
         </div>
       ) : (
         <p className="muted">

@@ -9,6 +9,7 @@ import type {
   BotGameMeta,
   BotGameRecord,
   BotGameRow,
+  BotParams,
   BotPersonaRecord,
   BotPersonaRow,
   NewBotGame,
@@ -98,6 +99,7 @@ function rowToPersona(row: BotPersonaRow): BotPersonaRecord {
     avatarRotation: row.avatar_rotation,
     avatarLevel: row.avatar_level,
     anchorRating: row.anchor_rating,
+    params: (row.params ?? {}) as BotParams,
   };
 }
 
