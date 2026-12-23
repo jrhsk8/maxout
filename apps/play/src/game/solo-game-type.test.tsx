@@ -188,12 +188,13 @@ describe('solo game type picker', () => {
 
   it('shows a mode hint that changes with the selection', () => {
     render(<SoloGame video={idleVideo} />);
+    // Nobody needs a normal game explained.
+    expect(screen.queryByTestId('solo-mode-hint')).toBeNull();
     const hint = () => screen.getByTestId('solo-mode-hint').textContent;
-    expect(hint()).toBe('A normal full game.');
     selectType('transition');
     expect(hint()).toContain('ten lines before the level speeds up');
     selectType('crunch');
-    expect(hint()).toContain('walls close in');
+    expect(hint()).toBe('Fewer columns');
   });
 
   it('shows a modifier explainer that updates with the chosen value (the owner rule)', () => {

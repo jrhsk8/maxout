@@ -144,10 +144,9 @@ export const GAME_TYPE_TITLE: Record<GameTypeKind, string> = {
   setups: soloCopy.gameTypeSetupsTitle,
   pace: soloCopy.gameTypePaceTitle,
 };
-export const GAME_TYPE_HINT: Record<GameTypeKind, string> = {
-  standard: soloCopy.gameTypeStandardHint,
+/** Standard and Floor don't need one. */
+export const GAME_TYPE_HINT: Partial<Record<GameTypeKind, string>> = {
   pal: soloCopy.gameTypePalHint,
-  floor: soloCopy.gameTypeFloorHint,
   drought: soloCopy.gameTypeDroughtHint,
   tspins: soloCopy.gameTypeTspinsHint,
   garbage: soloCopy.gameTypeGarbageHint,

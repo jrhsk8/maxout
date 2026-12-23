@@ -41,7 +41,6 @@ export const controlsCopy = {
   touchPlaySectionHead: 'Touch play',
   touchLockLabel: 'Screen lock while playing',
   touchLockOffTitle: 'Off',
-  touchLockOffDesc: 'The page scrolls and zooms like normal while you play.',
   touchLockSteadyTitle: 'Steady',
   touchLockSteadyDesc:
     "You can still scroll up and down and zoom while you play, but text won't get selected and the page won't slide sideways.",

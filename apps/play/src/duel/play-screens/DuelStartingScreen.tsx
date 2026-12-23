@@ -133,8 +133,6 @@ export function DuelStartingScreen({
           >
             {duelCopy.readyButton}
           </button>
-          {/* A bot is always ready. */}
-          {ui.oppIsBot ? null : <p className="muted">{duelCopy.countdownHint}</p>}
         </div>
       ) : (
         <p className="muted">

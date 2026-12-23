@@ -113,10 +113,10 @@ describe('solo PAL play', () => {
     expect(options[1]).toBe('pal');
     selectType('pal');
     expect(screen.getByTestId('solo-mode-hint').textContent).toBe(
-      'NES Tetris as released in PAL regions: different gravity, different DAS, 50 frames a second.',
+      '50fps, faster DAS, different gravity',
     );
     // A full game, not a drill: the training-games note stays hidden.
-    expect(screen.queryByText(/Training games do not count/)).toBeNull();
+    expect(screen.queryByText(/Practice games don't count/)).toBeNull();
   });
 
   it('drops the 29 pill, caps Other at 19, and pulls a higher start down on the flip', () => {

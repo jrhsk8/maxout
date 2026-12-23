@@ -28,10 +28,10 @@ export const proCopy = {
   perkFlairBody:
     'You get a Pro badge next to your name, and you can use the glitch level colors on your avatar.',
   freeReassurance:
-    'Solo, Ranked, Puzzles and all the practice modes are free, and so is analyzing your games. You never have to pay to play.',
+    'Solo, Ranked, Puzzles and all the practice modes are free, and so is analyzing your games.',
   monthlyButton: 'Go Pro: $5 a month',
   annualButton: 'Go Pro: $50 a year',
-  annualNote: 'The yearly price saves you two months.',
+  annualNote: '2 months free',
   openingCheckout: 'Opening checkout…',
   checkoutError: "Checkout didn't open. Try again.",
 

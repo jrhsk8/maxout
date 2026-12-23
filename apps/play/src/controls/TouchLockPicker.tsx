@@ -8,7 +8,6 @@ const OPTIONS = [
   {
     id: 'off',
     title: controlsCopy.touchLockOffTitle,
-    desc: controlsCopy.touchLockOffDesc,
   },
   {
     id: 'steady',
@@ -20,7 +19,7 @@ const OPTIONS = [
     title: controlsCopy.touchLockFullTitle,
     desc: controlsCopy.touchLockFullDesc,
   },
-] satisfies { id: TouchLock; title: string; desc: string }[];
+] satisfies { id: TouchLock; title: string; desc?: string }[];
 
 export function TouchLockPicker() {
   const lock = useTouchLock();

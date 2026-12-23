@@ -37,6 +37,11 @@
   cursor: pointer;
 }
 
+.duel-select + .duel-select,
+.option-pills-hint + .duel-select {
+  margin-top: 8px;
+}
+
 /* The highlight slides to the one you pick. */
 .option-pills {
   position: relative;
@@ -173,6 +178,20 @@
   align-items: center;
   gap: 14px;
   min-height: 48px;
+}
+
+.bot-pick-link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.bot-pick-link:hover .bot-pick-name {
+  text-decoration: underline;
 }
 
 .bot-pick-who {

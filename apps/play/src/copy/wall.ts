@@ -2,7 +2,7 @@
 
 export interface WallPitch {
   heading: string;
-  body: string;
+  body?: string;
 }
 
 export const signUpWallCopy = {
@@ -26,7 +26,6 @@ export const wallPitch = {
   },
   review: {
     heading: 'Review misses needs an account',
-    body: 'This is where you retry the puzzles you got wrong.',
   },
   ranked: {
     heading: 'Ranked needs an account',

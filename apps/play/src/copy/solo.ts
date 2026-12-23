@@ -12,10 +12,7 @@ export const soloCopy = {
   freePlayTitle: 'Free play',
   playOnLabel: 'Play on',
   inBrowserTitle: 'In browser',
-  inBrowserHint: 'Keyboard / controller',
   fromConsoleTitle: 'From console',
-  fromConsoleHint: 'Set it up on the Console page first, then come back',
-  fromConsoleReadyHint: 'Your console is connected and ready',
   startLevelLabel: 'Start level',
   otherLevelButton: 'Other',
   levelFromConsoleHint: 'The start level is read from your console.',
@@ -37,21 +34,18 @@ export const soloCopy = {
   // --- Game type picker ---
   gameTypeLabel: 'Game type',
   gameTypeStandardTitle: 'Standard',
-  gameTypeStandardHint: 'A normal full game.',
   gameTypePalTitle: 'PAL',
-  gameTypePalHint:
-    'NES Tetris as released in PAL regions: different gravity, different DAS, 50 frames a second.',
+  gameTypePalHint: '50fps, faster DAS, different gravity',
   // The small board-side tag during PAL play.
   palAsideTag: 'PAL',
   gameTypeFloorTitle: 'Floor',
-  gameTypeFloorHint: 'The bottom of the board starts filled in, so you have less room.',
   gameTypeDroughtTitle: 'Drought',
-  gameTypeDroughtHint: 'You get fewer longbars. The higher you set it, the fewer you get.',
+  gameTypeDroughtHint: 'Fewer longbars',
   gameTypeTspinsTitle: 'T-Spins',
   gameTypeTspinsHint:
     'Every piece is a T. Spin it into the gap to score, and then you get a new gap.',
   gameTypeGarbageTitle: 'Garbage',
-  gameTypeGarbageHint: 'Garbage rows keep coming up from the bottom, and you dig through them.',
+  gameTypeGarbageHint: 'Garbage keeps coming up',
   gameTypeTransitionTitle: 'Transition',
   gameTypeTransitionHint:
     'You start ten lines before the level speeds up, so you can practice the transition over and over.',
@@ -59,7 +53,7 @@ export const soloCopy = {
   gameTypeLowStackHint:
     'The game ends if your stack goes over the dashed line, so stay low and burn when you need to.',
   gameTypeCrunchTitle: 'Crunch',
-  gameTypeCrunchHint: 'The walls close in, so you have fewer columns to stack in.',
+  gameTypeCrunchHint: 'Fewer columns',
   gameTypeBTypeTitle: 'B-Type',
   gameTypeBTypeHint: 'You start on top of garbage and clear 25 lines to win.',
   gameTypeTapsTitle: 'Taps',
@@ -173,7 +167,6 @@ export const soloCopy = {
   postGameSignUpNudge:
     'Your game is saved. Sign up to find it in your history and see what to work on.',
   readyButton: 'Ready (Enter)',
-  readyHint: 'Get your hands ready',
   goFlash: 'GO!',
 
   // These never top out, so they need a way back.
@@ -192,8 +185,7 @@ export const soloCopy = {
   mirrorWaitingFeedTitle: 'Waiting for the capture feed',
   mirrorWaitingFeedBody: "The site isn't getting any video from your console.",
   mirrorStartPrompt: START_GAME_ON_CONSOLE_PROMPT,
-  mirrorDescription: "This is your console's board, read live from the capture. It's not rated.",
-  mirrorLevelNote: 'The level and colors come from your console.',
+  mirrorDescription: 'Your console, live',
   mirrorRealignedNote:
     'The board was being read a little off center, so the site lined it back up.',
   playCloneButton: 'Play on keyboard instead',

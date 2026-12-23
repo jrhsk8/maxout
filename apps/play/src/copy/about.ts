@@ -43,11 +43,7 @@ export const aboutCopy = {
       id: 'ranked',
       title: MODE_WORDS.ranked,
       paras: [
-        {
-          pre: 'You and your opponent each play a full game with the same pieces, and the ',
-          term: 'higher score wins',
-          post: '. Every game counts toward your rating. You need an account and a username.',
-        },
+        'You and your opponent each play a full game with the same piece sets. You need an account and a username.',
         "If nobody close to your rating is around, you'll get a bot after about 15 seconds. Bots are always marked BOT, and a game against one counts the same as a game against a person. You can turn them off when you queue.",
         'The Friend tab gives you a link to send someone, and the Bot tab lets you pick any bot. Neither changes your rating or needs an account.',
       ],

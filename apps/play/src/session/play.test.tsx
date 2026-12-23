@@ -273,7 +273,7 @@ describe('PuzzlePlay miss replay', () => {
     render(<PuzzlePlay db={db} userId="u1" reviewMode />);
     const empty = await screen.findByTestId('review-empty');
     expect(empty).toHaveTextContent(/No misses yet/);
-    expect(empty).toHaveTextContent(/shows up here so you can try it again/i);
+    expect(empty).toHaveTextContent(/Puzzles you miss on the Play tab show up here/);
     expect(screen.queryByRole('button', { name: 'Start' })).not.toBeInTheDocument();
   });
 

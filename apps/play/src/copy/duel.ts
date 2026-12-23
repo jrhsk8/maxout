@@ -19,7 +19,7 @@ export const duelCopy = {
   /** Shows when you point at a Void badge. */
   voidTitle: "This match doesn't have a confirmed result",
   botChip: 'Bot',
-  casualChip: 'Casual',
+  casualChip: 'Unrated',
   bo3Chip: 'Bo3',
 
   // --- Generic ---
@@ -82,11 +82,11 @@ export const duelCopy = {
   backToQueue: 'Back to queue',
 
   // --- Recovery notices (duel-recovery.ts) ---
-  recoveredNotice: (rated: 'ranked' | 'casual', username: string) =>
+  recoveredNotice: (rated: 'ranked' | 'unrated', username: string) =>
     `Your last ${rated} match vs ${username} finished, but the result didn't save at the time. It's saved now, but it won't change your rating.`,
   lossRecordedNotice: (username: string) =>
     `Your last ranked match vs ${username} was cut off, so it counts as a loss.`,
-  abandonedNotice: (rated: 'ranked' | 'casual', username: string) =>
+  abandonedNotice: (rated: 'ranked' | 'unrated', username: string) =>
     `Your last ${rated} match vs ${username} was cut off. It's marked as abandoned and your rating didn't change.`,
 
   // --- Session notices (duel-session.ts) ---
@@ -165,30 +165,25 @@ export const duelCopy = {
   seedEntryLevelSuffix: ' → wait on the start screen.',
   seedEntryReadyButton: "I'm ready at the start screen",
   readyButton: 'Ready',
-  countdownHint: "The countdown starts when you're both ready.",
-  readyWaitingConsole: "You're ready. Waiting for them to enter the seed on their console…",
-  readyWaitingOpponent: "You're ready. Waiting for your opponent…",
+  readyWaitingConsole: 'Waiting for them to enter the seed on their console…',
+  readyWaitingOpponent: 'Waiting for your opponent…',
   leaveButton: 'Leave',
 
   // --- Duel play: intermission (best-of-N sets) ---
   setKicker: (rated: boolean, games: number) =>
-    `${rated ? 'Ranked' : 'Friendly'} · best of ${games}`,
+    `${rated ? 'Ranked' : 'Unrated'} · best of ${games}`,
   youTakeGame: 'You take game',
   opponentTakesGame: (username: string | null | undefined) =>
     `${username ?? 'Opponent'} takes game`,
-  ratingSuffixPerGame: ' (each game changes your rating)',
-  firstToWinsPrefix: 'First to ',
-  firstToWinsSuffix:
-    " wins takes the set. The next game has new pieces, and the countdown starts when you're both ready.",
+  firstTo: (wins: number) => `First to ${wins}`,
   readyForGame: (n: number) => `Ready for game ${n}`,
-  nextGameHint: "The next game starts when you're both ready.",
   leaveEndsSetTitle: 'If you leave, the set ends with the score it has now.',
   leaveEndsSetButton: 'Leave (ends the set)',
 
   // --- Duel play: live match ---
   statuslineSeedLabel: 'Seed ',
   statuslineLevelLabel: ' · level ',
-  casualSuffix: ' · casual',
+  casualSuffix: ' · unrated',
   palSuffix: ' · PAL',
   casualNoRatingNote: 'Unrated',
   vsLabel: 'vs ',
@@ -210,10 +205,8 @@ export const duelCopy = {
   backgroundNoticePrefix: 'This tab was in the background for ',
   backgroundMinutes: (n: number) => `${n} minutes`,
   backgroundSeconds: (n: number) => `${n} seconds`,
-  backgroundNoticeSuffix:
-    ', and the match kept going. If you leave the tab, pieces keep falling, the same as walking away from a console.',
+  backgroundNoticeSuffix: ' and the match kept going.',
   gotItButton: 'Got it',
-  inputNoteCapture: 'Your board is read live from your capture card',
   inputNoteClone: BINDABLE_CONTROLS_HINT,
 
   // --- Game panel ---

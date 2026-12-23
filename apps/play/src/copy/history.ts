@@ -53,7 +53,6 @@ export const historyCopy = {
   awaitingResult: 'Awaiting result',
   formatSet: 'Set',
   formatGame: 'Game',
-  formatCasual: 'Casual',
   ratingUnrated: 'Unrated',
   netRatingDelta: (net: number) => `${net >= 0 ? '+' : ''}${net} net`,
   backToHistory: '← Back to history',

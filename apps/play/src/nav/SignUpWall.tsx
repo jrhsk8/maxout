@@ -16,7 +16,7 @@ export function SignUpWall({ pitch, onSignUp, onSignIn }: SignUpWallProps) {
         <span className="screen-kicker">{signUpWallCopy.kicker}</span>
         <h2 className="screen-title">{pitch.heading}</h2>
       </div>
-      <p className="info-banner">{pitch.body}</p>
+      {pitch.body ? <p className="info-banner">{pitch.body}</p> : null}
       <div className="row">
         <button type="button" className="accent-button" onClick={onSignUp}>
           {signUpWallCopy.signUpButton}

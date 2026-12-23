@@ -258,9 +258,9 @@ export function DuelMatchScreen({
         {ui.mySource === 'capture' ? <div className="duel-feed-slot">{feedPanel}</div> : null}
       </div>
       {onscreenVisible && myGameLive ? <TouchControls input={input} /> : null}
-      <div className="muted duel-input-note">
-        {ui.mySource === 'capture' ? duelCopy.inputNoteCapture : duelCopy.inputNoteClone}
-      </div>
+      {ui.mySource === 'capture' ? null : (
+        <div className="muted duel-input-note">{duelCopy.inputNoteClone}</div>
+      )}
     </div>
   );
 }

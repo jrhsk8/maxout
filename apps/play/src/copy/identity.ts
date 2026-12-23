@@ -4,7 +4,6 @@ export const identityCopy = {
   // --- Section headings and hints ---
   avatarHeading: 'Avatar',
   flagHeading: 'Country flag',
-  flagHint: 'Show a flag next to your username.',
 
   // --- Avatar picker rows ---
   pieceLabel: 'Piece',
@@ -34,7 +33,6 @@ export const identityCopy = {
   avatarEditAria: 'Customize your avatar',
   studioTitle: 'Customize your avatar',
   previewTitle: 'Preview',
-  previewCaption: 'This is what other players see.',
   closeAria: 'Close',
   doneButton: 'Done',
 

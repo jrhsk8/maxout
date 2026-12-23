@@ -121,7 +121,7 @@ function OptionPillsDemo() {
       <div className="field-label">Play on</div>
       <OptionPills
         options={[
-          { id: 'clone', title: 'In browser', desc: 'Keyboard / controller' },
+          { id: 'clone', title: 'In browser' },
           { id: 'console', title: 'From console', desc: 'Capture card + TetrisGym' },
         ]}
         selectedId={playOn}

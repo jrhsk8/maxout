@@ -62,7 +62,6 @@ export const callingCardCopy = {
   editAria: 'Customize your calling card',
   studioTitle: 'Customize your calling card',
   previewTitle: 'Preview',
-  previewCaption: 'This is what other players see.',
   closeAria: 'Close',
   saveButton: 'Save calling card',
 

@@ -7,7 +7,7 @@ export const PUZZLE_TAG_TEXT = {
   },
   tetris: {
     label: 'Tetris',
-    blurb: 'The best answer clears four lines at once.',
+    blurb: 'The best answer is a tetris.',
   },
   'tetris-ready': {
     label: 'Tetris ready',
@@ -124,9 +124,7 @@ export const tagsCopy = {
   // --- Drill mode ---
   drillingNote: 'Drill: unrated practice',
   changeTypesButton: 'Change types',
-  drillPickerIntro: 'Pick the types you want to work on. Drill is ',
-  drillPickerEmphasis: 'unrated practice',
-  drillPickerOutro: ", so it won't change your rating.",
+  drillPickerIntro: 'Unrated. Pick the types you want to work on.',
   drillTypesAriaLabel: 'drill types',
   startDrillingButton: 'Start drilling',
   accuracyAriaLabel: 'puzzle accuracy by type',

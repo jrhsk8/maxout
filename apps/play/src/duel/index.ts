@@ -35,6 +35,7 @@ export type {
   CaptureRecorder,
   DuelSource,
 } from './capture-duel.js';
+export type { BotSetup } from './bot-pick.js';
 export type { DuelViewDb, DuelViewProps } from './DuelView.js';
 export type { GamePanelProps } from './GamePanel.js';
 export { OptionPills } from './OptionPills.js';

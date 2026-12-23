@@ -75,7 +75,7 @@ describe('touch lock', () => {
 
     fireEvent.click(screen.getByRole('radio', { name: 'Off' }));
     expect(screen.getByTestId('touch-lock-chip').textContent).toBe('Lock: Off');
-    expect(screen.getByText('The page scrolls and zooms like normal while you play.')).toBeTruthy();
+    expect(screen.queryByText(/You can still scroll up and down and zoom/)).toBeNull();
 
     fireEvent.click(screen.getByTestId('touch-lock-chip'));
     expect(picker.querySelector('[aria-checked="true"]')?.textContent).toBe('Steady');

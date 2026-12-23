@@ -395,14 +395,9 @@ export function RankedTab({
         if (r.kind === 'setGame') return null;
         if (r.entry.kind === 'set')
           return <span className="fmt fmt-set">{historyCopy.formatSet}</span>;
-        // PAL matches are always casual, so one label is enough.
         if (r.entry.row.record.match.region === 'pal')
           return <span className="category-chip chip-pal">{historyCopy.gameTypePal}</span>;
-        return r.entry.row.record.match.rated ? (
-          <span className="fmt fmt-game">{historyCopy.formatGame}</span>
-        ) : (
-          <span className="fmt fmt-casual">{historyCopy.formatCasual}</span>
-        );
+        return <span className="fmt fmt-game">{historyCopy.formatGame}</span>;
       },
     },
     {

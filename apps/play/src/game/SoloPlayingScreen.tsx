@@ -102,7 +102,6 @@ export function SoloPlayingScreen({
               <button type="button" className="cta-primary" data-pad-start onClick={onReady}>
                 {soloCopy.readyButton}
               </button>
-              <span className="muted">{soloCopy.readyHint}</span>
             </div>
           ) : performance.now() < goAt + GO_FLASH_MS ? (
             <div data-testid="solo-countdown" className="nes-board-overlay nes-board-countdown">

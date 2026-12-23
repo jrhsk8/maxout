@@ -26,7 +26,7 @@ import { consoleGuardCopy, notFoundCopy } from '../copy/nav.js';
 import { SOURCE_URL } from '../copy/shared.js';
 import { type WallPitch, wallPitch } from '../copy/wall.js';
 import { useAdmin } from '../curation/useAdmin.js';
-import type { DuelRealtime, DuelShareParams, DuelViewDb } from '../duel/index.js';
+import type { BotSetup, DuelRealtime, DuelShareParams, DuelViewDb } from '../duel/index.js';
 import { SoloGame } from '../game/SoloGame.js';
 import type { HistoryMode } from '../history/index.js';
 import { History, PlayerHistory, SharedGameView } from '../history/index.js';
@@ -199,6 +199,7 @@ export function Account({ db, user, auth, duel }: AccountProps) {
         : route.kind === 'set'
           ? { challenge: null, matchId: null, setId: route.id }
           : null;
+  const [botSetup, setBotSetup] = useState<BotSetup | null>(null);
   // A match opened from another page, so closing it goes back there.
   const [openedGame, setOpenedGame] = useState<string | null>(null);
   const openGame = (matchId: string) => {
@@ -453,6 +454,12 @@ export function Account({ db, user, auth, duel }: AccountProps) {
             onSignUp={goSignUp}
             onSignIn={goSignIn}
             initial={duelParams}
+            botSetup={botSetup}
+            onBotSetupUsed={() => setBotSetup(null)}
+            onOpenBot={(key, setup) => {
+              setBotSetup(setup);
+              navigate({ kind: 'bot', key });
+            }}
             onReplayClose={
               route.kind === 'match' && route.id === openedGame
                 ? () => window.history.back()

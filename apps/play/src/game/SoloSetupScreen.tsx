@@ -171,12 +171,8 @@ export function SoloSetupScreen({
             <div className="field-label">{soloCopy.playOnLabel}</div>
             <OptionPills
               options={[
-                { id: 'clone', title: soloCopy.inBrowserTitle, desc: soloCopy.inBrowserHint },
-                {
-                  id: 'console',
-                  title: soloCopy.fromConsoleTitle,
-                  desc: consoleReady ? soloCopy.fromConsoleReadyHint : soloCopy.fromConsoleHint,
-                },
+                { id: 'clone', title: soloCopy.inBrowserTitle },
+                { id: 'console', title: soloCopy.fromConsoleTitle },
               ]}
               selectedId={consoleMode ? 'console' : 'clone'}
               // Only leave the page if the console isn't set up yet.
@@ -243,9 +239,11 @@ export function SoloSetupScreen({
               </option>
             ))}
           </select>
-          <div className="option-pills-hint" data-testid="solo-mode-hint">
-            {GAME_TYPE_HINT[gameTypeKind]}
-          </div>
+          {GAME_TYPE_HINT[gameTypeKind] ? (
+            <div className="option-pills-hint" data-testid="solo-mode-hint">
+              {GAME_TYPE_HINT[gameTypeKind]}
+            </div>
+          ) : null}
           {picker ? (
             <ModifierPicker
               fields={picker.fields(modifiers, setModifier)}

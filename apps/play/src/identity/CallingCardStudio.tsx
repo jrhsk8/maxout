@@ -111,7 +111,6 @@ export function CallingCardStudio({
             isPro={isPro}
           />
         }
-        previewCaption={callingCardCopy.previewCaption}
         title={callingCardCopy.studioTitle}
         closeAria={callingCardCopy.closeAria}
         footer={

@@ -124,7 +124,7 @@ export const ChipTags: Story = {
     <div className="row" style={{ gap: 8 }}>
       <span className="chip-tag">Bot</span>
       <span className="chip-tag chip-tag-gap">Bo3</span>
-      <span className="chip-tag">Casual</span>
+      <span className="chip-tag">Unrated</span>
       <span className="chip-tag">You</span>
     </div>
   ),

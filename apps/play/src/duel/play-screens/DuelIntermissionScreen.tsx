@@ -47,7 +47,6 @@ export function DuelIntermissionScreen({
           {Math.round(ui.verdict.rating.before)}
           {duelCopy.ratingArrow}
           {Math.round(ui.verdict.rating.after)}
-          {duelCopy.ratingSuffixPerGame}
         </p>
       ) : null}
       {ui.verdict?.myScoreCapped ? (
@@ -55,11 +54,7 @@ export function DuelIntermissionScreen({
           {duelCopy.scoreCappedNote}
         </p>
       ) : null}
-      <div className="info-banner">
-        {duelCopy.firstToWinsPrefix}
-        {set?.target ?? 2}
-        {duelCopy.firstToWinsSuffix}
-      </div>
+      <p className="muted">{duelCopy.firstTo(set?.target ?? 2)}</p>
       <div className="duel-ready">
         <button
           type="button"
@@ -71,11 +66,7 @@ export function DuelIntermissionScreen({
         >
           {duelCopy.readyForGame((set?.gameNumber ?? 1) + 1)}
         </button>
-        {nextGameReadied ? (
-          <p className="muted">{duelCopy.readyWaitingOpponent}</p>
-        ) : (
-          <p className="muted">{duelCopy.nextGameHint}</p>
-        )}
+        {nextGameReadied ? <p className="muted">{duelCopy.readyWaitingOpponent}</p> : null}
       </div>
       <div className="duel-actions">
         <button

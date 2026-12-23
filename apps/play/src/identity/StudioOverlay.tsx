@@ -15,7 +15,6 @@ export interface StudioOverlayProps {
   studioClassName?: string;
   previewTitle: string;
   preview: ReactNode;
-  previewCaption: string;
   title: string;
   closeAria: string;
   /** The editor's own controls, between the head and the footer. */
@@ -31,7 +30,6 @@ export function StudioOverlay({
   studioClassName,
   previewTitle,
   preview,
-  previewCaption,
   title,
   closeAria,
   children,
@@ -61,7 +59,6 @@ export function StudioOverlay({
         <div className="avatar-studio-side">
           <span className="avatar-studio-title">{previewTitle}</span>
           {preview}
-          <span className="avatar-studio-caption">{previewCaption}</span>
         </div>
         <div className="avatar-studio-main">
           <div className="avatar-studio-head">

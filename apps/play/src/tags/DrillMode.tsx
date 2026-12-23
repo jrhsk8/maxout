@@ -69,11 +69,7 @@ export function DrillMode({
 
   return (
     <div data-testid="drill-picker" className="drill-picker">
-      <p>
-        {tagsCopy.drillPickerIntro}
-        <strong>{tagsCopy.drillPickerEmphasis}</strong>
-        {tagsCopy.drillPickerOutro}
-      </p>
+      <p>{tagsCopy.drillPickerIntro}</p>
       <ul className="tag-chips drill-chips" aria-label={tagsCopy.drillTypesAriaLabel}>
         {ALL_TAGS.map((tag) => {
           const on = selected.has(tag);

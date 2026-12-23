@@ -21,7 +21,7 @@ export const accountCopy = {
     'Your ranked rating. Everyone starts at 1500, and it moves a lot in your first few games.',
   puzzleRatingTooltip:
     'Your puzzles rating. It goes up when you solve one with an A+ and down when you miss.',
-  personalBestTooltip: 'Your best score, in solo or in a match.',
+  personalBestTooltip: 'Solo or match',
   pbLabel: 'PB',
 
   // --- The gear dropdown ---

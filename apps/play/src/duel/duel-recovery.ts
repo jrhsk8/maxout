@@ -127,10 +127,13 @@ export function useDuelRecovery(opts: {
         localStorage.removeItem(PENDING_MATCH_KEY);
         setAbandonNotice(
           marker.endReason
-            ? duelCopy.recoveredNotice(marker.rated ? 'ranked' : 'casual', marker.opponentHandle)
+            ? duelCopy.recoveredNotice(marker.rated ? 'ranked' : 'unrated', marker.opponentHandle)
             : ratesLoss
               ? duelCopy.lossRecordedNotice(marker.opponentHandle)
-              : duelCopy.abandonedNotice(marker.rated ? 'ranked' : 'casual', marker.opponentHandle),
+              : duelCopy.abandonedNotice(
+                  marker.rated ? 'ranked' : 'unrated',
+                  marker.opponentHandle,
+                ),
         );
       } catch (e) {
         if (/duplicate key|23505/i.test(e instanceof Error ? e.message : '')) {

@@ -30,7 +30,6 @@ export function CountryPicker({ country, onChange }: CountryPickerProps) {
           ))}
         </select>
       </div>
-      <p className="identity-hint">{identityCopy.flagHint}</p>
     </div>
   );
 }

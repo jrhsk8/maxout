@@ -120,7 +120,6 @@ export function IdentityEditor({ userId, isPro, profile, onSave }: IdentityEdito
             {showLock && <span className="avatar-lock-badge">{identityCopy.proMarker}</span>}
           </span>
         }
-        previewCaption={identityCopy.previewCaption}
         title={identityCopy.studioTitle}
         closeAria={identityCopy.closeAria}
         footer={

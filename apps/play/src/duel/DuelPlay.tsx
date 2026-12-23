@@ -22,7 +22,13 @@ import { useOnscreenControls } from '../game/useOnscreenControls.js';
 import { useLatestRef } from '../hooks/useLatestRef.js';
 import { usePadNavSuspend } from '../nav/PadNav.js';
 import { usePrefs } from '../prefs/PrefsContext.js';
-import { type BotPick, botsAtLevel, DEFAULT_BOT_RATING, pickedBot } from './bot-pick.js';
+import {
+  type BotPick,
+  botsAtLevel,
+  type BotSetup,
+  DEFAULT_BOT_RATING,
+  pickedBot,
+} from './bot-pick.js';
 import { BotPicker } from './BotPicker.js';
 import { captureSnapshot } from './capture-duel.js';
 import { ConsoleFeedPanel } from './ConsoleFeedPanel.js';
@@ -74,6 +80,9 @@ export interface DuelPlayProps {
   consoleHandoff?: boolean;
   onConsoleHandoffConsumed?: () => void;
   onPregameChange?: (pregame: boolean) => void;
+  /** The bot match they were setting up when they left to look at its page. */
+  initialBotSetup?: BotSetup | null;
+  onOpenBot?: (key: string, setup: BotSetup) => void;
 }
 
 function snapshotFor(ui: DuelSessionState, side: 'me' | 'opp'): NesGameSnapshot | null {
@@ -110,13 +119,15 @@ export function DuelPlay({
   consoleHandoff,
   onConsoleHandoffConsumed,
   onPregameChange,
+  initialBotSetup = null,
+  onOpenBot,
 }: DuelPlayProps) {
   const { gameBindings, tetrisFlash } = usePrefs();
   const input = useGameInput(gameBindings);
   // In a ref, so changing it doesn't restart the game loop.
   const flashRef = useLatestRef(tetrisFlash);
   const onscreen = useOnscreenControls();
-  const [startLevel, setStartLevel] = useState(18);
+  const [startLevel, setStartLevel] = useState(initialBotSetup?.startLevel ?? 18);
   // Guests don't have a rating, so nothing is locked for them.
   const [myDuelRating, setMyDuelRating] = useState<DuelRating | null>(null);
   useEffect(() => {
@@ -139,7 +150,7 @@ export function DuelPlay({
     }
   }, [kind, startLevel, lockedLevels]);
   const [allowBots, setAllowBots] = useState(true);
-  const [format, setFormat] = useState<DuelFormat>('bo1');
+  const [format, setFormat] = useState<DuelFormat>(initialBotSetup?.format ?? 'bo1');
   const [palChallenge, setPalChallenge] = useState(false);
   // 'dks' stops the game at 39, or 29 on PAL.
   const [capChallenge, setCapChallenge] = useState<'none' | 'dks'>('none');
@@ -155,7 +166,7 @@ export function DuelPlay({
       live = false;
     };
   }, [db, kind]);
-  const [botPick, setBotPick] = useState<BotPick | null>(null);
+  const [botPick, setBotPick] = useState<BotPick | null>(initialBotSetup?.pick ?? null);
   const levelBots = useMemo(() => botsAtLevel(bots, startLevel), [bots, startLevel]);
   // Start with someone near their own rating.
   const bot = pickedBot(
@@ -497,6 +508,9 @@ export function DuelPlay({
             bot={bot}
             startLevel={startLevel}
             onPick={(picked) => setBotPick({ key: picked.key, rating: picked.rating })}
+            onOpenBot={({ key, rating }) =>
+              onOpenBot?.(key, { pick: { key, rating }, startLevel, format })
+            }
           />
         }
         botReady={bot !== null}

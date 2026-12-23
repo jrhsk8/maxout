@@ -7,7 +7,7 @@ export const feedbackCopy = {
   resultRailLabel: 'result',
   drillNote: 'Drill: unrated practice',
   // For shared links and review.
-  notRatedNote: "This one isn't rated. Only puzzles from the Play tab change your rating.",
+  notRatedNote: 'Unrated',
   ratingChange: (before: number, after: number, delta: string) =>
     `Rating: ${before} → ${after} (${delta})`,
   ratingUnavailable: 'Rating unavailable',

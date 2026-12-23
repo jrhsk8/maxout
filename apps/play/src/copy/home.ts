@@ -35,7 +35,7 @@ export const homeCopy = {
   // --- Mode cards ---
   soloBlurb: 'Full games from any start level.',
   soloCta: 'Play solo →',
-  duelsBlurb: 'Same pieces, higher score wins.',
+  duelsBlurb: 'Same piece sets, ranked or unrated.',
   duelsCta: 'Find a match →',
   puzzlesBlurb: 'Find the best spot for two pieces.',
   puzzlesCta: 'Solve one →',

@@ -882,7 +882,7 @@ describe('History page', () => {
     await waitFor(() => expect(screen.getAllByTestId('history-row')).toHaveLength(2));
   });
 
-  it('ranked tab: Casual chip, rating before to after, and the Result facet', async () => {
+  it('ranked tab: unrated match, rating before to after, and the Result facet', async () => {
     const user = userEvent.setup();
     // Right after the pending match, because old ones stop being pending.
     vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-06-04T00:30:00.000Z'));
@@ -907,7 +907,6 @@ describe('History page', () => {
     const rows = screen.getAllByTestId('history-row');
     expect(within(rows[0]).getByTestId('history-result')).toHaveTextContent('Win');
     expect(within(rows[0]).getByTestId('history-rating')).toHaveTextContent('1500 → 1512');
-    expect(within(rows[1]).getByText('Casual')).toBeInTheDocument();
     expect(within(rows[1]).getByTestId('history-rating')).toHaveTextContent('Unrated');
     // The Ranked tab wears the same faceted filter bar as Solo, not the old single dropdown.
     expect(screen.getByTestId('ranked-facets')).toBeInTheDocument();

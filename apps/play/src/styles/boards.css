@@ -381,11 +381,6 @@
   border: 1px solid var(--nes-blue-soft);
   background: color-mix(in srgb, var(--nes-blue-soft) 13%, transparent);
 }
-.fmt-casual {
-  color: var(--nes-teal);
-  border: 1px solid var(--nes-teal);
-  background: color-mix(in srgb, var(--nes-teal) 13%, transparent);
-}
 .rating-delta {
   font-size: 11px;
   font-variant-numeric: tabular-nums;

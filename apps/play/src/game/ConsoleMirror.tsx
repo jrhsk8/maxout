@@ -336,7 +336,6 @@ export function ConsoleMirror({
               </span>
             ) : null}
             <div>{soloCopy.mirrorDescription}</div>
-            <div className="muted">{soloCopy.mirrorLevelNote}</div>
             {realigned ? (
               <div className="muted" data-testid="mirror-realigned">
                 {soloCopy.mirrorRealignedNote}

@@ -1,6 +1,6 @@
 /** Picking a bot to play. */
 
-import type { BotPersonaRecord } from '@trainer/data';
+import type { BotPersonaRecord, DuelFormat } from '@trainer/data';
 
 /** Where the slider starts for someone without a rating. */
 export const DEFAULT_BOT_RATING = 1000;
@@ -9,6 +9,13 @@ export const DEFAULT_BOT_RATING = 1000;
 export interface BotPick {
   key: string | null;
   rating: number;
+}
+
+/** What they had set up before they opened a bot's page, so Back can put it back. */
+export interface BotSetup {
+  pick: BotPick;
+  startLevel: number;
+  format: DuelFormat;
 }
 
 /** Weakest first. */

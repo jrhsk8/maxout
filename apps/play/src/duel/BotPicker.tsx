@@ -9,6 +9,7 @@ import { duelCopy } from '../copy/duel.js';
 import { BlockAvatar } from '../identity/BlockAvatar.js';
 import { botAvatar } from '../identity/bot-avatar.js';
 import { CountryFlag } from '../identity/CountryFlag.js';
+import { isPlainClick } from '../identity/NameLink.js';
 import { BotTag } from '../tags/BotTag.js';
 import { typicalScore } from './bot-pick.js';
 import { botTraits } from './bot-traits.js';
@@ -51,9 +52,10 @@ export interface BotPickerProps {
   bot: BotPersonaRecord | null;
   startLevel: number;
   onPick: (bot: BotPersonaRecord) => void;
+  onOpenBot: (bot: BotPersonaRecord) => void;
 }
 
-export function BotPicker({ db, bots, bot, startLevel, onPick }: BotPickerProps) {
+export function BotPicker({ db, bots, bot, startLevel, onPick, onOpenBot }: BotPickerProps) {
   const score = useTypicalScore(db, bot?.key ?? null, startLevel);
   const traits = botTraits(bot?.params);
   const facts = [
@@ -74,14 +76,24 @@ export function BotPicker({ db, bots, bot, startLevel, onPick }: BotPickerProps)
       <div className="bot-pick">
         {bot ? (
           <>
-            <BlockAvatar avatar={botAvatar(bot)} size={44} framed label={bot.name} />
-            <div className="bot-pick-who">
-              <span className="bot-pick-name">{bot.name}</span>
-              <span className="bot-pick-tags">
-                <CountryFlag code={bot.country} />
-                <BotTag />
+            <a
+              className="bot-pick-link"
+              href={`/bot/${bot.key}`}
+              onClick={(e) => {
+                if (!isPlainClick(e)) return;
+                e.preventDefault();
+                onOpenBot(bot);
+              }}
+            >
+              <BlockAvatar avatar={botAvatar(bot)} size={44} framed label={bot.name} />
+              <span className="bot-pick-who">
+                <span className="bot-pick-name">{bot.name}</span>
+                <span className="bot-pick-tags">
+                  <CountryFlag code={bot.country} />
+                  <BotTag />
+                </span>
               </span>
-            </div>
+            </a>
             <span className="bot-pick-rating">{Math.round(bot.rating)}</span>
           </>
         ) : null}

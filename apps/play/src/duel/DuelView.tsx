@@ -10,6 +10,7 @@ import { duelCopy } from '../copy/duel.js';
 import { MODE_WORDS } from '../copy/shared.js';
 import { wallPitch } from '../copy/wall.js';
 import { SignUpWall } from '../nav/SignUpWall.js';
+import type { BotSetup } from './bot-pick.js';
 import type { DuelKind } from './duel-kind.js';
 import { guestBlockedFromRanked } from './duel-protocol.js';
 import type { DuelRealtime } from './duel-realtime.js';
@@ -66,6 +67,10 @@ export interface DuelViewProps {
   initial?: DuelShareParams | null;
   /** Goes back to the page the replay was opened from. */
   onReplayClose?: () => void;
+  /** The bot match they were setting up when they left to look at its page. */
+  botSetup?: BotSetup | null;
+  onBotSetupUsed?: () => void;
+  onOpenBot?: (key: string, setup: BotSetup) => void;
   onLiveMatch?: (live: { matchId: string; rated: boolean; leave: () => void } | null) => void;
   onOpenConsole?: () => void;
   consoleHandoff?: boolean;
@@ -82,6 +87,9 @@ export function DuelView({
   onSignIn,
   initial = null,
   onReplayClose,
+  botSetup = null,
+  onBotSetupUsed,
+  onOpenBot,
   onLiveMatch,
   onOpenConsole,
   consoleHandoff,
@@ -92,7 +100,15 @@ export function DuelView({
   const [usernameLoaded, setUsernameLoaded] = useState(false);
   const [allowGuestRanked, setAllowGuestRanked] = useState(false);
   // Challenge links open on the Friend tab.
-  const [pickedTab, setPickedTab] = useState<Tab | null>(initial?.challenge ? 'friend' : null);
+  const [pickedTab, setPickedTab] = useState<Tab | null>(
+    initial?.challenge ? 'friend' : botSetup ? 'bot' : null,
+  );
+  // Only for coming straight back. After that the tab starts fresh.
+  const [initialBotSetup] = useState(botSetup);
+  useEffect(() => {
+    if (initialBotSetup) onBotSetupUsed?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [pregame, setPregame] = useState(true);
   const [replay, setReplay] = useState<DuelMatchRecord | null>(null);
   const [replayId, setReplayId] = useState<string | null>(initial?.matchId ?? null);
@@ -258,6 +274,8 @@ export function DuelView({
           consoleHandoff={consoleHandoff}
           onConsoleHandoffConsumed={onConsoleHandoffConsumed}
           onPregameChange={setPregame}
+          initialBotSetup={tab === 'bot' ? initialBotSetup : null}
+          onOpenBot={onOpenBot}
         />
       ) : (
         <>

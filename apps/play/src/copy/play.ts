@@ -16,17 +16,14 @@ export const playCopy = {
   // --- Ready screen (shown before the first puzzle of a session) ---
   readyKicker: 'Puzzles',
   readyTitle: 'Ready when you are.',
-  readyHint:
-    "You place two pieces, and there's no timer. You can see the next piece for the first one but not for the second. Score 97 or better to solve it.",
+  readyHint: 'No timer, and no next piece for the second one. 97 or better solves it.',
   readyStart: 'Start',
 
   // --- Review misses: its own ready hint and zero-miss state ---
   reviewKicker: 'Review misses',
-  reviewReadyHint:
-    'These are the puzzles you missed, oldest first. Solve one and it comes off the list.',
+  reviewReadyHint: 'Oldest first. Solve one to clear it.',
   reviewEmptyTitle: 'No misses yet',
-  reviewEmptyBody:
-    "When you miss a puzzle on the Play tab, it shows up here so you can try it again. You haven't missed any yet.",
+  reviewEmptyBody: 'Puzzles you miss on the Play tab show up here.',
 
   // --- Puzzle loader notices ---
   loadFailed: (detail: string) => `Couldn't load a puzzle: ${detail}`,

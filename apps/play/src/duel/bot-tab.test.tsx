@@ -4,6 +4,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { fromPartial } from '@total-typescript/shoehorn';
+import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { BotGameMeta, BotPersonaRecord } from '@trainer/data';
@@ -37,7 +38,10 @@ const BOTS = [
   bot('Middle', 1100, [15, 18]),
 ];
 
-function renderTab(overrides: Partial<DuelViewDb> = {}) {
+function renderTab(
+  overrides: Partial<DuelViewDb> = {},
+  props: Partial<ComponentProps<typeof DuelView>> = {},
+) {
   render(
     <DuelView
       db={fakeDuelViewDb({ listBotPersonas: async () => BOTS, ...overrides })}
@@ -45,6 +49,7 @@ function renderTab(overrides: Partial<DuelViewDb> = {}) {
       user={{ id: 'guest-uuid-1234', email: null, isAnonymous: true }}
       onSignUp={vi.fn()}
       onSignIn={vi.fn()}
+      {...props}
     />,
   );
 }
@@ -80,6 +85,28 @@ describe('the Bot tab', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Start match' }));
     expect(await screen.findByText(/doesn't have a game at that level/)).toBeInTheDocument();
     expect(listBotGameMeta).toHaveBeenLastCalledWith('strong', 18);
+  });
+
+  it("opens the bot's page, and comes back to the same setup", async () => {
+    const onOpenBot = vi.fn();
+    renderTab({}, { onOpenBot });
+    await screen.findByText('Middle');
+    fireEvent.change(await slider(), { target: { value: '2' } });
+    await userEvent.click(screen.getByRole('radio', { name: '19' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Best of 5' }));
+    const link = screen.getByRole('link', { name: /Strong/ });
+    expect(link).toHaveAttribute('href', '/bot/strong');
+    await userEvent.click(link);
+    const [key, setup] = onOpenBot.mock.calls[0];
+    expect(key).toBe('strong');
+
+    cleanup();
+    const onBotSetupUsed = vi.fn();
+    renderTab({}, { botSetup: setup, onBotSetupUsed });
+    expect(await screen.findByText('Strong')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: '19' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Best of 5' })).toBeChecked();
+    expect(onBotSetupUsed).toHaveBeenCalledTimes(1);
   });
 
   it('says how the bot plays', async () => {
